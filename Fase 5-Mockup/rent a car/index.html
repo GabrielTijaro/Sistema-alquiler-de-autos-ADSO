@@ -42,6 +42,22 @@
     };
   </script>
   <style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastIn 180ms ease-out forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     @media print {
       body * { visibility: hidden; }
       #invoiceModal, #invoiceModal * { visibility: visible; }
@@ -53,64 +69,64 @@
 <body class="bg-background text-on-surface dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-primary-fixed selection:text-primary transition-colors duration-200">
 
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-primary-fixed/20 via-background to-surface-container-high/40 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
-    <div class="w-full max-w-md bg-surface dark:bg-slate-900 rounded-2xl shadow-xl border border-outline-variant/40 dark:border-slate-800 p-8 relative z-10">
+    <div class="w-full max-w-md bg-surface dark:bg-slate-900 rounded-2xl shadow-xl border border-outline-variant/40 dark:border-slate-800 p-6 sm:p-8 relative z-10">
       <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md">
+        <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md shrink-0">
           <span class="material-symbols-outlined text-2xl">directions_car</span>
         </div>
         <div>
-          <h1 class="text-xl font-bold text-on-surface dark:text-white leading-tight">Alquiler de autos</h1>
-          <p class="text-xs text-on-surface-variant dark:text-slate-400 font-medium">Gestión operativa • Sede Neiva, Huila</p>
+          <h1 class="text-xl font-bold tracking-tight text-on-surface dark:text-white leading-tight">Alquiler de autos</h1>
+          <p class="text-[13px] text-on-surface-variant dark:text-slate-400 font-medium">Gestión operativa, sede Neiva</p>
         </div>
       </div>
 
       <div class="bg-surface-container-low dark:bg-slate-800/60 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-700 mb-6">
         <p class="text-xs text-on-surface dark:text-slate-300 font-semibold mb-2 flex items-center gap-1.5">
           <span class="material-symbols-outlined text-sm text-primary dark:text-primary-fixed">badge</span>
-          Acceso rápido por perfil:
+          Acceso rápido por perfil
         </p>
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="fillLogin('lmendez', 'admin123')" class="px-2 py-1.5 bg-surface dark:bg-slate-900 rounded-lg text-left border border-outline-variant/40 dark:border-slate-700 hover:border-primary hover:bg-primary-fixed/30 dark:hover:bg-slate-800 transition-all">
-            <span class="block text-[11px] font-bold text-primary dark:text-blue-400">Admin</span>
-            <span class="block text-[10px] text-on-surface-variant dark:text-slate-400">Laura M.</span>
+          <button onclick="fillLogin('lmendez', 'admin123')" class="px-2.5 py-2 bg-surface dark:bg-slate-900 rounded-lg text-left border border-outline-variant/40 dark:border-slate-700 hover:border-primary hover:bg-primary-fixed/30 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all">
+            <span class="block text-xs font-bold text-primary dark:text-blue-400">Admin</span>
+            <span class="block text-[11px] text-on-surface-variant dark:text-slate-400">Laura M.</span>
           </button>
-          <button onclick="fillLogin('crojas', 'emp123')" class="px-2 py-1.5 bg-surface dark:bg-slate-900 rounded-lg text-left border border-outline-variant/40 dark:border-slate-700 hover:border-primary hover:bg-primary-fixed/30 dark:hover:bg-slate-800 transition-all">
-            <span class="block text-[11px] font-bold text-primary dark:text-blue-400">Asesor</span>
-            <span class="block text-[10px] text-on-surface-variant dark:text-slate-400">Carlos R.</span>
+          <button onclick="fillLogin('crojas', 'emp123')" class="px-2.5 py-2 bg-surface dark:bg-slate-900 rounded-lg text-left border border-outline-variant/40 dark:border-slate-700 hover:border-primary hover:bg-primary-fixed/30 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all">
+            <span class="block text-xs font-bold text-primary dark:text-blue-400">Asesor</span>
+            <span class="block text-[11px] text-on-surface-variant dark:text-slate-400">Carlos R.</span>
           </button>
-          <button onclick="fillLogin('dtorres', 'cash123')" class="px-2 py-1.5 bg-surface dark:bg-slate-900 rounded-lg text-left border border-outline-variant/40 dark:border-slate-700 hover:border-primary hover:bg-primary-fixed/30 dark:hover:bg-slate-800 transition-all">
-            <span class="block text-[11px] font-bold text-primary dark:text-blue-400">Cajera</span>
-            <span class="block text-[10px] text-on-surface-variant dark:text-slate-400">Diana T.</span>
+          <button onclick="fillLogin('dtorres', 'cash123')" class="px-2.5 py-2 bg-surface dark:bg-slate-900 rounded-lg text-left border border-outline-variant/40 dark:border-slate-700 hover:border-primary hover:bg-primary-fixed/30 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all">
+            <span class="block text-xs font-bold text-primary dark:text-blue-400">Cajera</span>
+            <span class="block text-[11px] text-on-surface-variant dark:text-slate-400">Diana T.</span>
           </button>
         </div>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Usuario</label>
+          <label class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Usuario</label>
           <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">person</span>
-            <input type="text" id="loginUsername" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="ej. lmendez"/>
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">person</span>
+            <input type="text" id="loginUsername" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="ej. lmendez"/>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Contraseña</label>
+          <label class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Contraseña</label>
           <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">lock</span>
-            <input type="password" id="loginPassword" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="••••••••"/>
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">lock</span>
+            <input type="password" id="loginPassword" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="••••••••"/>
           </div>
         </div>
-        <div id="loginError" class="hidden p-2 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
-          Credenciales incorrectas. Verifique e intente de nuevo.
+        <div id="loginError" class="hidden p-2.5 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
+          Credenciales incorrectas. Verifique usuario y contraseña e intente de nuevo.
         </div>
-        <button type="submit" class="w-full py-2.5 bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm rounded-lg transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+        <button type="submit" class="w-full py-2.5 bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm rounded-lg transition-all shadow-md hover:shadow-lg active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center justify-center gap-2">
           <span>Ingresar al sistema</span>
           <span class="material-symbols-outlined text-lg">arrow_forward</span>
         </button>
       </form>
 
       <div class="mt-6 pt-4 border-t border-outline-variant/30 dark:border-slate-800 text-center">
-        <span class="text-[11px] text-on-surface-variant dark:text-slate-400 font-medium">© 2026 Alquiler de autos • Neiva, Huila</span>
+        <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium">Alquiler de autos, Neiva (2026)</span>
       </div>
     </div>
   </div>
@@ -127,48 +143,48 @@
           </div>
           <div>
             <span class="block font-bold text-sm text-on-surface dark:text-white leading-tight">Alquiler de autos</span>
-            <span class="block text-[10px] text-on-surface-variant dark:text-slate-400 font-medium">Sede principal</span>
+            <span class="block text-[11px] text-on-surface-variant dark:text-slate-400 font-medium">Sede principal</span>
           </div>
         </div>
-        <button onclick="toggleSidebar(false)" class="md:hidden p-1 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-slate-800">
+        <button onclick="toggleSidebar(false)" aria-label="Cerrar menú" class="md:hidden p-1.5 rounded-lg text-on-surface-variant dark:text-slate-400 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
 
-      <div class="px-4 pt-4 pb-2">
-        <span class="text-[11px] font-bold text-outline dark:text-slate-400 uppercase tracking-wider">Módulos del sistema</span>
+      <div class="px-4 pt-5 pb-2">
+        <span class="text-xs font-semibold text-on-surface-variant dark:text-slate-400">Módulos del sistema</span>
       </div>
 
       <nav class="flex-1 px-3 space-y-1">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-surface-container text-primary dark:bg-slate-800 dark:text-blue-400">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-surface-container text-primary dark:bg-slate-800 dark:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">dashboard</span>
           <span>Panel de control</span>
         </button>
-        <button onclick="switchTab('fleet')" id="nav-fleet" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors">
+        <button onclick="switchTab('fleet')" id="nav-fleet" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">directions_car</span>
           <span>Gestión de flota</span>
         </button>
-        <button onclick="switchTab('customers')" id="nav-customers" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors">
+        <button onclick="switchTab('customers')" id="nav-customers" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">group</span>
           <span>Clientes</span>
         </button>
-        <button onclick="switchTab('rentals')" id="nav-rentals" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors">
+        <button onclick="switchTab('rentals')" id="nav-rentals" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">key</span>
           <span>Alquileres y contratos</span>
         </button>
-        <button onclick="switchTab('invoices')" id="nav-invoices" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors">
+        <button onclick="switchTab('invoices')" id="nav-invoices" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">receipt_long</span>
           <span>Facturación</span>
         </button>
       </nav>
 
-      <div class="p-3 border-t border-outline-variant/30 dark:border-slate-800 bg-surface-container-low/50 dark:bg-slate-900/80">
+      <div class="p-3.5 border-t border-outline-variant/30 dark:border-slate-800 bg-surface-container-low/50 dark:bg-slate-900/80">
         <div class="flex items-center justify-between text-xs">
           <div>
             <span class="block font-semibold text-on-surface dark:text-white">Neiva, Huila</span>
             <span class="block text-[11px] text-on-surface-variant dark:text-slate-400">Tarifas en COP ($)</span>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">EN LÍNEA</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">En línea</span>
         </div>
       </div>
     </aside>
@@ -177,28 +193,28 @@
 
       <header class="h-16 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-outline-variant/40 dark:border-slate-800 px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 shadow-xs">
         <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-lg text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800">
+          <button onclick="toggleSidebar(true)" aria-label="Abrir menú" class="md:hidden p-2 rounded-lg text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-2xl">menu</span>
           </button>
           <div class="hidden sm:block">
-            <h2 id="headerTitle" class="text-base font-bold text-on-surface dark:text-white leading-tight">Panel de control operativo</h2>
-            <p class="text-xs text-on-surface-variant dark:text-slate-400">Sede principal • Neiva, Huila</p>
+            <h2 id="headerTitle" class="text-base font-bold tracking-tight text-on-surface dark:text-white leading-tight">Panel de control operativo</h2>
+            <p class="text-xs text-on-surface-variant dark:text-slate-400">Sede principal, Neiva</p>
           </div>
         </div>
 
         <div class="flex items-center gap-3">
-          <button onclick="toggleDarkMode()" id="darkModeToggleBtn" title="Cambiar tema claro / oscuro" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors flex items-center justify-center">
+          <button onclick="toggleDarkMode()" id="darkModeToggleBtn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema claro / oscuro" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center justify-center">
             <span id="themeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
           </button>
 
           <div class="text-right hidden sm:block">
             <span id="userNameBadge" class="block text-sm font-semibold text-on-surface dark:text-white leading-tight">Laura Méndez</span>
-            <span id="userRoleBadge" class="block text-[11px] font-bold text-primary dark:text-blue-400">ADMINISTRADOR</span>
+            <span id="userRoleBadge" class="block text-xs font-semibold text-primary dark:text-blue-400">Administrador</span>
           </div>
           <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm shadow-sm" id="userAvatar">
             LM
           </div>
-          <button onclick="handleLogout()" title="Cerrar sesión" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:text-error hover:bg-error-container dark:hover:bg-red-950 transition-colors">
+          <button onclick="handleLogout()" title="Cerrar sesión" aria-label="Cerrar sesión" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:text-error hover:bg-error-container dark:hover:bg-red-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">
             <span class="material-symbols-outlined text-xl">logout</span>
           </button>
         </div>
@@ -209,81 +225,81 @@
         <section id="tab-dashboard" class="space-y-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="remindersContainer">
             <div id="remindersCard24h" class="hidden p-4 rounded-xl bg-warning-container/40 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-warning/40 flex items-start gap-3 shadow-xs">
-              <span class="material-symbols-outlined text-2xl text-warning">notifications_active</span>
-              <div class="flex-1 text-xs">
+              <span class="material-symbols-outlined text-2xl text-warning shrink-0">notifications_active</span>
+              <div class="flex-1 text-[13px]">
                 <span class="font-bold text-sm block">Aviso preventivo (Próximas entregas en 24h)</span>
                 <span id="reminders24hText">Hay contratos programados para devolución el día de hoy o mañana.</span>
               </div>
             </div>
 
             <div id="moraAlertBanner" class="hidden p-4 rounded-xl bg-error-container/40 dark:bg-red-950/40 text-on-error-container dark:text-red-200 border border-error/40 flex items-start gap-3 shadow-xs">
-              <span class="material-symbols-outlined text-2xl text-error animate-pulse">warning</span>
-              <div class="flex-1 text-xs">
+              <span class="material-symbols-outlined text-2xl text-error dark:text-red-400 shrink-0">warning</span>
+              <div class="flex-1 text-[13px]">
                 <span class="font-bold text-sm block">Alerta de mora en devolución</span>
                 <span id="moraAlertText">Hay vehículos con retraso en la entrega pactada.</span>
               </div>
-              <button onclick="switchTab('rentals')" class="px-3 py-1 bg-error text-white text-xs font-semibold rounded-lg hover:bg-error/90 transition-all">
+              <button onclick="switchTab('rentals')" class="px-3 py-1.5 bg-error text-white text-xs font-semibold rounded-lg hover:bg-error/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error transition-all shrink-0">
                 Revisar
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-surface dark:bg-slate-900 p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-primary-fixed dark:bg-blue-950 text-primary dark:text-blue-300 flex items-center justify-center">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed dark:bg-blue-950 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">commute</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block">Flota total</span>
-                <span id="kpiTotalVehicles" class="text-2xl font-bold text-on-surface dark:text-white">5</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">Flota total</span>
+                <span id="kpiTotalVehicles" class="text-2xl font-bold tabular-nums text-on-surface dark:text-white">5</span>
               </div>
             </div>
-            <div class="bg-surface dark:bg-slate-900 p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-success-container dark:bg-emerald-950 text-success dark:text-emerald-400 flex items-center justify-center">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-success-container dark:bg-emerald-950 text-success dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">check_circle</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block">Disponibles</span>
-                <span id="kpiAvailableVehicles" class="text-2xl font-bold text-success dark:text-emerald-400">3</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">Disponibles</span>
+                <span id="kpiAvailableVehicles" class="text-2xl font-bold tabular-nums text-success dark:text-emerald-400">3</span>
               </div>
             </div>
-            <div class="bg-surface dark:bg-slate-900 p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 flex items-center justify-center">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">key</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block">Alquileres activos</span>
-                <span id="kpiActiveRentals" class="text-2xl font-bold text-primary dark:text-blue-400">2</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">Alquileres activos</span>
+                <span id="kpiActiveRentals" class="text-2xl font-bold tabular-nums text-primary dark:text-blue-400">2</span>
               </div>
             </div>
-            <div class="bg-surface dark:bg-slate-900 p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-warning-container dark:bg-amber-950 text-warning dark:text-amber-400 flex items-center justify-center">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-warning-container dark:bg-amber-950 text-warning dark:text-amber-400 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">schedule</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block">En mora</span>
-                <span id="kpiOverdueRentals" class="text-2xl font-bold text-error dark:text-red-400">1</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">En mora</span>
+                <span id="kpiOverdueRentals" class="text-2xl font-bold tabular-nums text-error dark:text-red-400">1</span>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button onclick="openNewRentalModal()" class="p-4 rounded-xl bg-primary text-on-primary flex items-center gap-3 hover:bg-primary-container transition-all shadow-sm">
-              <span class="material-symbols-outlined text-2xl">add_circle</span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+            <button onclick="openNewRentalModal()" class="p-4 rounded-xl bg-primary text-on-primary flex items-center gap-3 hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-2xl shrink-0">add_circle</span>
               <div class="text-left">
                 <span class="block font-bold text-sm">Nuevo alquiler</span>
-                <span class="block text-xs text-on-primary/80">Emitir contrato</span>
+                <span class="block text-xs text-on-primary/85">Emitir contrato</span>
               </div>
             </button>
-            <button onclick="openNewVehicleModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 flex items-center gap-3 transition-all shadow-sm">
-              <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400">directions_car</span>
+            <button onclick="openNewVehicleModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400 shrink-0">directions_car</span>
               <div class="text-left">
                 <span class="block font-bold text-sm">Registrar vehículo</span>
                 <span class="block text-xs text-on-surface-variant dark:text-slate-400">Añadir a la flota</span>
               </div>
             </button>
-            <button onclick="openNewCustomerModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 flex items-center gap-3 transition-all shadow-sm">
-              <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400">person_add</span>
+            <button onclick="openNewCustomerModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400 shrink-0">person_add</span>
               <div class="text-left">
                 <span class="block font-bold text-sm">Nuevo cliente</span>
                 <span class="block text-xs text-on-surface-variant dark:text-slate-400">Registrar cliente</span>
@@ -294,19 +310,19 @@
           <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
             <div class="p-4 border-b border-outline-variant/30 dark:border-slate-800 flex items-center justify-between">
               <h3 class="font-bold text-sm text-on-surface dark:text-white">Alquileres recientes en operación</h3>
-              <button onclick="switchTab('rentals')" class="text-xs font-semibold text-primary dark:text-blue-400 hover:underline">Ver todos</button>
+              <button onclick="switchTab('rentals')" class="text-xs font-semibold text-primary dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1">Ver todos</button>
             </div>
 
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-400 font-semibold">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Contrato</th>
-                    <th class="p-3">Vehículo</th>
-                    <th class="p-3">Cliente</th>
-                    <th class="p-3">Entrega pactada</th>
-                    <th class="p-3">Estado</th>
-                    <th class="p-3 text-right">Acción</th>
+                    <th class="p-3.5">Contrato</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Entrega pactada</th>
+                    <th class="p-3.5">Estado</th>
+                    <th class="p-3.5 text-right">Acción</th>
                   </tr>
                 </thead>
                 <tbody id="dashboardRentalsTable" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
@@ -322,23 +338,23 @@
         <section id="tab-fleet" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-lg text-on-surface dark:text-white">Gestión de flota vehicular</h3>
-              <p class="text-xs text-on-surface-variant dark:text-slate-400">Inventario, tarifas COP y disponibilidad de flota</p>
+              <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Gestión de flota vehicular</h3>
+              <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Inventario, tarifas COP y disponibilidad de flota</p>
             </div>
-            <button onclick="openNewVehicleModal()" class="px-4 py-2 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button onclick="openNewVehicleModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">add</span>
               <span>Registrar vehículo</span>
             </button>
           </div>
 
-          <div class="bg-surface dark:bg-slate-900 p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
+          <div class="bg-surface-container-low/70 dark:bg-slate-900/70 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-center justify-between">
             <div class="relative w-full sm:w-80">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">search</span>
-              <input type="text" id="fleetSearchInput" oninput="renderFleet()" placeholder="Buscar por placa, marca o modelo..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
+              <input type="text" id="fleetSearchInput" oninput="renderFleet()" placeholder="Buscar por placa, marca o modelo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium">Estado:</span>
-              <select id="fleetStatusFilter" onchange="renderFleet()" class="px-2.5 py-1.5 text-xs rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
+              <span class="text-[13px] text-on-surface-variant dark:text-slate-400 font-medium shrink-0">Estado:</span>
+              <select id="fleetStatusFilter" onchange="renderFleet()" class="w-full sm:w-auto px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                 <option value="ALL">Todos los estados</option>
                 <option value="AVAILABLE">Disponibles</option>
                 <option value="RENTED">Alquilados</option>
@@ -349,15 +365,15 @@
 
           <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-400 font-semibold">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Placa</th>
-                    <th class="p-3">Marca y modelo</th>
-                    <th class="p-3">Gama / tipo</th>
-                    <th class="p-3">Tarifa diaria</th>
-                    <th class="p-3">Estado</th>
-                    <th class="p-3 text-right">Acciones</th>
+                    <th class="p-3.5">Placa</th>
+                    <th class="p-3.5">Marca y modelo</th>
+                    <th class="p-3.5">Gama / tipo</th>
+                    <th class="p-3.5">Tarifa diaria</th>
+                    <th class="p-3.5">Estado</th>
+                    <th class="p-3.5 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="fleetTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
@@ -373,31 +389,33 @@
         <section id="tab-customers" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-lg text-on-surface dark:text-white">Base de arrendatarios y clientes</h3>
-              <p class="text-xs text-on-surface-variant dark:text-slate-400">Registro y consulta de clientes nacionales y extranjeros</p>
+              <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Base de arrendatarios y clientes</h3>
+              <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Registro y consulta de clientes nacionales y extranjeros</p>
             </div>
-            <button onclick="openNewCustomerModal()" class="px-4 py-2 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button onclick="openNewCustomerModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">person_add</span>
               <span>Nuevo cliente</span>
             </button>
           </div>
 
-          <div class="bg-surface dark:bg-slate-900 p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 flex items-center gap-3 shadow-xs">
-            <span class="material-symbols-outlined text-on-surface-variant text-lg">search</span>
-            <input type="text" id="customerSearchInput" oninput="renderCustomers()" placeholder="Buscar por documento o nombre completo..." class="w-full text-xs dark:bg-transparent dark:text-white focus:outline-none"/>
+          <div class="bg-surface-container-low/70 dark:bg-slate-900/70 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-800">
+            <div class="relative w-full sm:w-96">
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
+              <input type="text" id="customerSearchInput" oninput="renderCustomers()" placeholder="Buscar por documento o nombre completo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+            </div>
           </div>
 
           <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-400 font-semibold">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Documento</th>
-                    <th class="p-3">Nombre completo</th>
-                    <th class="p-3">Nacionalidad</th>
-                    <th class="p-3">Teléfono</th>
-                    <th class="p-3">Licencia</th>
-                    <th class="p-3">Historial</th>
+                    <th class="p-3.5">Documento</th>
+                    <th class="p-3.5">Nombre completo</th>
+                    <th class="p-3.5">Nacionalidad</th>
+                    <th class="p-3.5">Teléfono</th>
+                    <th class="p-3.5">Licencia</th>
+                    <th class="p-3.5">Historial</th>
                   </tr>
                 </thead>
                 <tbody id="customersTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
@@ -413,10 +431,10 @@
         <section id="tab-rentals" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-lg text-on-surface dark:text-white">Contratos de alquiler y control de mora</h3>
-              <p class="text-xs text-on-surface-variant dark:text-slate-400">Control de salidas, extensiones de plazo y liquidación de mora</p>
+              <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Contratos de alquiler y control de mora</h3>
+              <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Control de salidas, extensiones de plazo y liquidación de mora</p>
             </div>
-            <button onclick="openNewRentalModal()" class="px-4 py-2 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button onclick="openNewRentalModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">add_circle</span>
               <span>Crear nuevo contrato</span>
             </button>
@@ -424,16 +442,16 @@
 
           <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-400 font-semibold">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">ID</th>
-                    <th class="p-3">Vehículo</th>
-                    <th class="p-3">Cliente</th>
-                    <th class="p-3">Fecha inicio</th>
-                    <th class="p-3">Entrega pactada</th>
-                    <th class="p-3">Estado / mora</th>
-                    <th class="p-3 text-right">Acciones</th>
+                    <th class="p-3.5">ID</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Fecha inicio</th>
+                    <th class="p-3.5">Entrega pactada</th>
+                    <th class="p-3.5">Estado / mora</th>
+                    <th class="p-3.5 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="rentalsTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
@@ -448,23 +466,23 @@
 
         <section id="tab-invoices" class="hidden space-y-4">
           <div>
-            <h3 class="font-bold text-lg text-on-surface dark:text-white">Módulo de facturación y liquidación</h3>
-            <p class="text-xs text-on-surface-variant dark:text-slate-400">Historial de recibos emitidos con desglose de IVA (19%) y penalizaciones</p>
+            <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Módulo de facturación y liquidación</h3>
+            <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Historial de recibos emitidos con desglose de IVA (19%) y penalizaciones</p>
           </div>
 
           <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
             <div class="hidden md:block overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-400 font-semibold">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Factura N°</th>
-                    <th class="p-3">Fecha emisión</th>
-                    <th class="p-3">Cliente</th>
-                    <th class="p-3">Vehículo</th>
-                    <th class="p-3">Días</th>
-                    <th class="p-3">Mora liquidada</th>
-                    <th class="p-3">Total COP</th>
-                    <th class="p-3 text-right">Ver</th>
+                    <th class="p-3.5">Factura N°</th>
+                    <th class="p-3.5">Fecha emisión</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Días</th>
+                    <th class="p-3.5">Mora liquidada</th>
+                    <th class="p-3.5">Total COP</th>
+                    <th class="p-3.5 text-right">Ver</th>
                   </tr>
                 </thead>
                 <tbody id="invoicesTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
@@ -488,7 +506,7 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">directions_car</span>
           Registrar nuevo vehículo
         </h4>
-        <button onclick="closeModal('modalNewVehicle')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalNewVehicle')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -541,7 +559,7 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">person_add</span>
           Registrar nuevo cliente
         </h4>
-        <button onclick="closeModal('modalNewCustomer')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalNewCustomer')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -619,7 +637,7 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">key</span>
           Registrar contrato de alquiler
         </h4>
-        <button onclick="closeModal('modalNewRental')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalNewRental')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -686,7 +704,7 @@
 
   <div id="modalDeactivate" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 text-center space-y-4">
-      <div class="w-12 h-12 rounded-full bg-error-container text-error mx-auto flex items-center justify-center">
+      <div class="w-12 h-12 rounded-full bg-error-container dark:bg-red-950 text-error dark:text-red-400 mx-auto flex items-center justify-center">
         <span class="material-symbols-outlined text-2xl">no_crash</span>
       </div>
       <div>
@@ -710,7 +728,7 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">assignment_turned_in</span>
           Registrar devolución de vehículo
         </h4>
-        <button onclick="closeModal('modalReturn')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalReturn')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -730,7 +748,7 @@
 
         <div id="retMoraBanner" class="p-3 rounded-xl bg-error-container/40 dark:bg-red-950/40 text-on-error-container dark:text-red-200 border border-error/30 space-y-1">
           <div class="flex items-center gap-1.5 font-bold">
-            <span class="material-symbols-outlined text-sm text-error">warning</span>
+            <span class="material-symbols-outlined text-sm text-error dark:text-red-400">warning</span>
             <span>Penalización por mora detectada:</span>
           </div>
           <div class="flex justify-between text-xs">
@@ -761,72 +779,72 @@
   <div id="modalInvoice" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div id="invoiceModal" class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-8 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
       
-      <div class="border-b-2 border-primary/20 pb-4 flex items-start justify-between">
+      <div class="border-b-2 border-primary/20 pb-4 flex items-start justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-lg">directions_car</span>
             </div>
             <h3 class="font-extrabold text-base text-primary dark:text-blue-400">Alquiler de autos</h3>
           </div>
-          <p class="text-[11px] text-on-surface-variant dark:text-slate-400 mt-1">Sede principal • Neiva, Huila</p>
-          <p class="text-[11px] text-on-surface-variant dark:text-slate-400">Cra 5 # 10-20 • PBX: (608) 871-2345</p>
+          <p class="text-xs text-on-surface-variant dark:text-slate-400 mt-1">Sede principal, Neiva, Huila</p>
+          <p class="text-xs text-on-surface-variant dark:text-slate-400">Cra 5 # 10-20, PBX (608) 871-2345</p>
         </div>
-        <div class="text-right">
-          <span class="block text-xs font-bold text-primary dark:text-blue-400" id="invNumber">FACTURA N° FAC-0001</span>
-          <span class="block text-[11px] text-on-surface-variant dark:text-slate-400" id="invDate">Fecha: 24/11/2026</span>
-          <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">PAGADA</span>
+        <div class="text-right tabular-nums">
+          <span class="block text-xs font-bold text-primary dark:text-blue-400" id="invNumber">Factura N° FAC-0001</span>
+          <span class="block text-xs text-on-surface-variant dark:text-slate-400" id="invDate">Fecha: 24/11/2026</span>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Pagada</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-4 text-xs bg-surface-container-low dark:bg-slate-800/60 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-700">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-surface-container-low dark:bg-slate-800/60 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-700">
         <div>
-          <span class="block text-[10px] uppercase font-bold text-outline dark:text-slate-400">Datos del cliente:</span>
+          <span class="block text-xs font-semibold text-on-surface-variant dark:text-slate-300 mb-0.5">Datos del cliente</span>
           <span id="invCustName" class="block font-semibold text-on-surface dark:text-white">Andrés Felipe Cuellar</span>
-          <span id="invCustId" class="block text-on-surface-variant dark:text-slate-400">CC: 1.075.634.521</span>
-          <span id="invCustPhone" class="block text-on-surface-variant dark:text-slate-400">Tel: 312 456 7890</span>
+          <span id="invCustId" class="block text-on-surface-variant dark:text-slate-400 tabular-nums">CC: 1.075.634.521</span>
+          <span id="invCustPhone" class="block text-on-surface-variant dark:text-slate-400 tabular-nums">Tel: 312 456 7890</span>
         </div>
         <div>
-          <span class="block text-[10px] uppercase font-bold text-outline dark:text-slate-400">Detalles del servicio:</span>
+          <span class="block text-xs font-semibold text-on-surface-variant dark:text-slate-300 mb-0.5">Detalles del servicio</span>
           <span id="invVehInfo" class="block font-semibold text-on-surface dark:text-white">Mazda CX-30 (DEF456)</span>
-          <span id="invPeriod" class="block text-on-surface-variant dark:text-slate-400">12/09/2026 al 15/09/2026</span>
+          <span id="invPeriod" class="block text-on-surface-variant dark:text-slate-400 tabular-nums">12/09/2026 al 15/09/2026</span>
           <span id="invOperator" class="block text-on-surface-variant dark:text-slate-400">Asesor: Carlos Rojas</span>
         </div>
       </div>
 
-      <div class="text-xs space-y-2">
+      <div class="text-[13px] space-y-2 tabular-nums">
         <table class="w-full text-left">
-          <thead class="border-b border-outline-variant/40 dark:border-slate-700 text-[10px] uppercase text-outline dark:text-slate-400 font-bold">
+          <thead class="border-b border-outline-variant/40 dark:border-slate-700 text-xs text-on-surface-variant dark:text-slate-300 font-semibold">
             <tr>
-              <th class="py-1.5">Concepto</th>
-              <th class="py-1.5 text-center">Cantidad</th>
-              <th class="py-1.5 text-right">Valor unit.</th>
-              <th class="py-1.5 text-right">Total</th>
+              <th class="py-2">Concepto</th>
+              <th class="py-2 text-center">Cantidad</th>
+              <th class="py-2 text-right">Valor unit.</th>
+              <th class="py-2 text-right">Total</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-outline-variant/20 dark:divide-slate-800">
             <tr>
-              <td class="py-2 text-on-surface dark:text-slate-200" id="invDescDays">Alquiler de vehículo estándar</td>
-              <td class="py-2 text-center text-on-surface dark:text-slate-200" id="invQtyDays">3 días</td>
-              <td class="py-2 text-right text-on-surface dark:text-slate-200" id="invUnitRate">$ 150.000</td>
-              <td class="py-2 text-right font-medium text-on-surface dark:text-white" id="invSubtotalDays">$ 450.000</td>
+              <td class="py-2.5 text-on-surface dark:text-slate-200" id="invDescDays">Alquiler de vehículo estándar</td>
+              <td class="py-2.5 text-center text-on-surface dark:text-slate-200" id="invQtyDays">3 días</td>
+              <td class="py-2.5 text-right text-on-surface dark:text-slate-200" id="invUnitRate">$ 150.000</td>
+              <td class="py-2.5 text-right font-medium text-on-surface dark:text-white" id="invSubtotalDays">$ 450.000</td>
             </tr>
             <tr id="invRowSurcharge" class="hidden">
-              <td class="py-2 text-on-surface dark:text-slate-200">Recargo especial vehículo gama alta / lujo</td>
-              <td class="py-2 text-center text-on-surface dark:text-slate-200">1 servicio</td>
-              <td class="py-2 text-right text-on-surface dark:text-slate-200" id="invUnitSurcharge">$ 100.000</td>
-              <td class="py-2 text-right font-medium text-on-surface dark:text-white" id="invTotalSurcharge">$ 100.000</td>
+              <td class="py-2.5 text-on-surface dark:text-slate-200">Recargo especial vehículo gama alta / lujo</td>
+              <td class="py-2.5 text-center text-on-surface dark:text-slate-200">1 servicio</td>
+              <td class="py-2.5 text-right text-on-surface dark:text-slate-200" id="invUnitSurcharge">$ 100.000</td>
+              <td class="py-2.5 text-right font-medium text-on-surface dark:text-white" id="invTotalSurcharge">$ 100.000</td>
             </tr>
             <tr id="invRowPenalty" class="hidden text-error dark:text-red-400">
-              <td class="py-2 font-medium">Penalización por mora (entrega tardía)</td>
-              <td class="py-2 text-center" id="invQtyMora">2 días</td>
-              <td class="py-2 text-right">$ 50.000</td>
-              <td class="py-2 text-right font-bold" id="invTotalPenalty">$ 100.000</td>
+              <td class="py-2.5 font-medium">Penalización por mora (entrega tardía)</td>
+              <td class="py-2.5 text-center" id="invQtyMora">2 días</td>
+              <td class="py-2.5 text-right">$ 50.000</td>
+              <td class="py-2.5 text-right font-bold" id="invTotalPenalty">$ 100.000</td>
             </tr>
           </tbody>
         </table>
 
-        <div class="border-t-2 border-outline-variant/40 dark:border-slate-700 pt-2 space-y-1">
+        <div class="border-t-2 border-outline-variant/40 dark:border-slate-700 pt-2.5 space-y-1 text-xs">
           <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
             <span>Subtotal:</span>
             <span id="invSubtotalGross" class="font-medium text-on-surface dark:text-white">$ 450.000 COP</span>
@@ -835,20 +853,20 @@
             <span>IVA discriminado (19% ref.):</span>
             <span id="invIva" class="font-medium text-on-surface dark:text-white">$ 85.500 COP</span>
           </div>
-          <div class="flex justify-between text-base font-extrabold text-primary dark:text-blue-400 border-t border-outline-variant/30 dark:border-slate-800 pt-1.5">
-            <span>TOTAL LIQUIDADO:</span>
+          <div class="flex justify-between text-base font-extrabold text-primary dark:text-blue-400 border-t border-outline-variant/30 dark:border-slate-800 pt-2">
+            <span>Total liquidado:</span>
             <span id="invGrandTotal">$ 450.000 COP</span>
           </div>
         </div>
       </div>
 
-      <div class="pt-3 border-t border-outline-variant/30 dark:border-slate-800 text-center text-[10px] text-on-surface-variant dark:text-slate-400 space-y-1">
-        <p>Factura expedida por computador • Transacción completada con éxito</p>
+      <div class="pt-3 border-t border-outline-variant/30 dark:border-slate-800 text-center text-[11px] text-on-surface-variant dark:text-slate-400 space-y-1">
+        <p>Factura expedida por computador. Transacción completada con éxito.</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800 no-print">
-        <button onclick="closeModal('modalInvoice')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cerrar</button>
-        <button onclick="window.print()" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container shadow-sm transition-all flex items-center justify-center gap-2">
+        <button onclick="closeModal('modalInvoice')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors">Cerrar</button>
+        <button onclick="window.print()" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shadow-sm transition-all flex items-center justify-center gap-2">
           <span class="material-symbols-outlined text-base">print</span>
           <span>Imprimir / PDF</span>
         </button>
@@ -857,7 +875,37 @@
     </div>
   </div>
 
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
   <script>
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-surface dark:bg-slate-900 border-success/40 text-on-surface dark:text-white',
+        error: 'bg-surface dark:bg-slate-900 border-error/50 text-error dark:text-red-300',
+        warning: 'bg-surface dark:bg-slate-900 border-warning/50 text-amber-900 dark:text-amber-200'
+      };
+      const icons = {
+        success: { name: 'check_circle', cls: 'text-success dark:text-emerald-400' },
+        error: { name: 'error', cls: 'text-error dark:text-red-400' },
+        warning: { name: 'warning', cls: 'text-warning dark:text-amber-400' }
+      };
+      const ic = icons[type] || icons.success;
+
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-[13px] font-medium ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span class="material-symbols-outlined text-lg shrink-0 mt-0.5 ${ic.cls}">${ic.name}</span><span class="flex-1 leading-snug">${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 200ms ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
+
     const USERS = [
       { username: 'lmendez', pass: 'admin123', name: 'Laura Méndez', role: 'ADMIN' },
       { username: 'crojas',  pass: 'emp123',   name: 'Carlos Rojas', role: 'EMPLOYEE' },
@@ -972,8 +1020,9 @@
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
 
+        const roleLabels = { ADMIN: 'Administrador', EMPLOYEE: 'Asesor', CASHIER: 'Cajera' };
         document.getElementById('userNameBadge').textContent = user.name;
-        document.getElementById('userRoleBadge').textContent = user.role;
+        document.getElementById('userRoleBadge').textContent = roleLabels[user.role] || user.role;
         document.getElementById('userAvatar').textContent = user.name.split(' ').map(n=>n[0]).join('').substring(0,2);
 
         refreshAllViews();
@@ -1088,7 +1137,7 @@
         let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Finalizado</span>';
         if (!r.returned) {
           if (isOverdue) {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error dark:bg-red-950 dark:text-red-400 animate-pulse">En mora</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-error-container text-error dark:bg-red-950 dark:text-red-400">En mora</span>';
           } else {
             statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-fixed text-primary dark:bg-blue-950 dark:text-blue-300">En curso</span>';
           }
@@ -1161,7 +1210,7 @@
         let actionBtns = '';
         if (v.status === 'AVAILABLE') {
           actionBtns = `
-            <button onclick="promptDeactivate('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error hover:bg-error-container dark:hover:bg-red-950 transition-colors" title="Dar de baja este auto">Dar de baja</button>
+            <button onclick="promptDeactivate('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error dark:text-red-400 hover:bg-error-container dark:hover:bg-red-950 transition-colors" title="Dar de baja este auto">Dar de baja</button>
           `;
         } else if (v.status === 'INACTIVE') {
           actionBtns = `
@@ -1192,7 +1241,7 @@
           </div>
           <div class="text-xs">
             <span class="font-bold block">${v.brand} ${v.model}</span>
-            <span class="text-on-surface-variant dark:text-slate-400 block">${v.type} • Tarifa: ${formatCOP(v.rate)}/día</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block tabular-nums">${v.type}, tarifa ${formatCOP(v.rate)}/día</span>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
             ${actionBtns}
@@ -1210,14 +1259,14 @@
       e.preventDefault();
       const btn = document.getElementById('btnSubmitVehicle');
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Guardando...</span>';
+      btn.textContent = 'Guardando...';
 
       setTimeout(() => {
         const plate = document.getElementById('vPlate').value.trim().toUpperCase();
         if (vehicles.some(v => v.plate === plate)) {
-          alert('Ya existe un vehículo registrado con la placa ' + plate);
+          showToast('Ya existe un vehículo registrado con la placa ' + plate, 'error');
           btn.disabled = false;
-          btn.innerHTML = 'Guardar vehículo';
+          btn.textContent = 'Guardar vehículo';
           return;
         }
 
@@ -1236,10 +1285,10 @@
         closeModal('modalNewVehicle');
         document.getElementById('formNewVehicle').reset();
         btn.disabled = false;
-        btn.innerHTML = 'Guardar vehículo';
+        btn.textContent = 'Guardar vehículo';
 
         refreshAllViews();
-        alert('Vehículo ' + plate + ' registrado exitosamente.');
+        showToast('Vehículo ' + plate + ' guardado en la flota.', 'success');
       }, 350);
     }
 
@@ -1295,7 +1344,7 @@
           <td class="p-3 font-semibold">${c.name}</td>
           <td class="p-3 text-on-surface-variant dark:text-slate-300">${c.country || 'Colombia'}</td>
           <td class="p-3">${c.phone}</td>
-          <td class="p-3 font-mono text-[11px]">${c.license || 'N/A'} <span class="text-[10px] text-on-surface-variant block">Vence: ${c.licenseExpiry || 'Vigente'}</span></td>
+          <td class="p-3.5 text-xs text-on-surface dark:text-slate-200 tabular-nums">${c.license || 'N/A'} <span class="text-[11px] text-on-surface-variant dark:text-slate-400 block">Vence: ${c.licenseExpiry || 'Vigente'}</span></td>
           <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-300">${rentalCount} alquiler(es)</span></td>
         `;
         tbody.appendChild(tr);
@@ -1307,8 +1356,8 @@
             <span class="font-bold text-on-surface dark:text-white">${c.name}</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400">${rentalCount} contratos</span>
           </div>
-          <div class="text-on-surface-variant dark:text-slate-400 space-y-0.5">
-            <div><span class="font-semibold text-primary dark:text-blue-400">[${c.docType || 'CC'}]</span> ${c.id} • ${c.country || 'Colombia'}</div>
+          <div class="text-on-surface-variant dark:text-slate-400 space-y-0.5 tabular-nums">
+            <div><span class="font-semibold text-primary dark:text-blue-400">[${c.docType || 'CC'}]</span> ${c.id}, ${c.country || 'Colombia'}</div>
             <div>Tel: ${c.phone}</div>
             <div>Licencia: ${c.license || 'N/A'} (Vence: ${c.licenseExpiry || 'Vigente'})</div>
             <div>Dir: ${c.address}</div>
@@ -1341,25 +1390,25 @@
       e.preventDefault();
       const btn = document.getElementById('btnSubmitCustomer');
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Guardando...</span>';
+      btn.textContent = 'Guardando...';
 
       setTimeout(() => {
         const docType = document.getElementById('cDocType').value;
         const id = document.getElementById('cDocument').value.trim();
 
         if (customers.some(c => c.id.toLowerCase() === id.toLowerCase())) {
-          alert('Ya existe un cliente registrado con ese número de documento.');
+          showToast('Ya existe un cliente registrado con ese número de documento.', 'error');
           btn.disabled = false;
-          btn.innerHTML = 'Guardar cliente';
+          btn.textContent = 'Guardar cliente';
           return;
         }
 
         const today = new Date().toISOString().split('T')[0];
         const licenseExp = document.getElementById('cLicenseExpiry').value;
         if (licenseExp < today) {
-          alert('Error: La licencia de conducción ingresada ya se encuentra vencida. No se puede registrar.');
+          showToast('La licencia de conducción ingresada ya está vencida. Ingrese una fecha vigente.', 'error');
           btn.disabled = false;
-          btn.innerHTML = 'Guardar cliente';
+          btn.textContent = 'Guardar cliente';
           return;
         }
 
@@ -1381,10 +1430,10 @@
         closeModal('modalNewCustomer');
         document.getElementById('formNewCustomer').reset();
         btn.disabled = false;
-        btn.innerHTML = 'Guardar cliente';
+        btn.textContent = 'Guardar cliente';
 
         refreshAllViews();
-        alert('Cliente registrado con éxito.');
+        showToast('Cliente guardado con éxito.', 'success');
       }, 350);
     }
 
@@ -1400,14 +1449,14 @@
         const c = customers.find(x => x.id === r.customerId) || { name: 'Cliente' };
 
         const isOverdue = !r.returned && r.dueDate < today;
-        let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Finalizado</span>';
-        let actionBtn = `<button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container dark:bg-slate-800 hover:bg-surface-container-high dark:hover:bg-slate-700 text-primary dark:text-blue-400 font-semibold text-[11px]">Ver factura</button>`;
+        let statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Finalizado</span>';
+        let actionBtn = `<button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container dark:bg-slate-800 hover:bg-surface-container-high dark:hover:bg-slate-700 text-primary dark:text-blue-400 font-semibold text-xs">Ver factura</button>`;
 
         if (!r.returned) {
           if (isOverdue) {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error dark:bg-red-950 dark:text-red-400 animate-pulse">En mora (+retraso)</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-error-container text-error dark:bg-red-950 dark:text-red-400">En mora (+retraso)</span>';
           } else {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-fixed text-primary dark:bg-blue-950 dark:text-blue-300">Activo</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-fixed text-primary dark:bg-blue-950 dark:text-blue-300">Activo</span>';
           }
 
           actionBtn = `
@@ -1457,7 +1506,7 @@
       const avail = vehicles.filter(v => v.status === 'AVAILABLE');
 
       if (avail.length === 0) {
-        alert('No hay vehículos disponibles en la flota en este momento.');
+        showToast('No hay vehículos disponibles en la flota en este momento.', 'warning');
         return;
       }
 
@@ -1546,14 +1595,14 @@
 
       const vPrev = document.getElementById('rVehiclePreview');
       if (vPrev && v) {
-        vPrev.innerHTML = `<span class="text-[11px] text-on-surface-variant dark:text-slate-400 font-medium">Gama: <strong class="text-primary dark:text-blue-400">${v.type}</strong> • Tarifa: <strong>${formatCOP(v.rate)}/día</strong></span>`;
+        vPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">Gama: <strong class="text-primary dark:text-blue-400">${v.type}</strong>, tarifa <strong class="text-on-surface dark:text-slate-200">${formatCOP(v.rate)}/día</strong></span>`;
       }
 
       const custId = document.getElementById('rCustomerSelect')?.value;
       const c = customers.find(x => x.id === custId);
       const cPrev = document.getElementById('rCustomerPreview');
       if (cPrev && c) {
-        cPrev.innerHTML = `<span class="text-[11px] text-on-surface-variant dark:text-slate-400 font-medium">${c.docType || 'CC'}: <strong class="text-on-surface dark:text-slate-200">${c.id}</strong> • Licencia: <strong class="text-emerald-600 dark:text-emerald-400">${c.licenseExpiry || 'Vigente'}</strong></span>`;
+        cPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">${c.docType || 'CC'}: <strong class="text-on-surface dark:text-slate-200">${c.id}</strong>, licencia <strong class="text-emerald-600 dark:text-emerald-400">${c.licenseExpiry || 'Vigente'}</strong></span>`;
       }
     }
 
@@ -1561,7 +1610,7 @@
       e.preventDefault();
       const btn = document.getElementById('btnSubmitRental');
       btn.disabled = true;
-      btn.innerHTML = '<span>Procesando contrato...</span>';
+      btn.textContent = 'Emitiendo contrato...';
 
       setTimeout(() => {
         const plate = document.getElementById('rVehicleSelect').value;
@@ -1571,9 +1620,9 @@
 
         const customer = customers.find(c => c.id === customerId);
         if (customer && customer.licenseExpiry && customer.licenseExpiry < dueDate) {
-          alert(`Error: La licencia del cliente vence el ${customer.licenseExpiry}, antes de la fecha pactada de entrega (${dueDate}). No se puede autorizar el alquiler.`);
+          showToast(`La licencia del cliente vence el ${customer.licenseExpiry}, antes de la fecha pactada (${dueDate}).`, 'error');
           btn.disabled = false;
-          btn.innerHTML = 'Emitir contrato';
+          btn.textContent = 'Emitir contrato';
           return;
         }
 
@@ -1602,10 +1651,10 @@
         closeModal('modalNewRental');
         document.getElementById('formNewRental').reset();
         btn.disabled = false;
-        btn.innerHTML = 'Emitir contrato';
+        btn.textContent = 'Emitir contrato';
 
         refreshAllViews();
-        alert(`Contrato #${newId} emitido con éxito. El auto ${plate} ahora está ALQUILADO.`);
+        showToast(`Contrato #${newId} emitido para el vehículo ${plate}.`, 'success');
       }, 400);
     }
 
@@ -1620,14 +1669,14 @@
 
         const totalDiff = Math.ceil((curr - s) / (1000 * 60 * 60 * 24));
         if (totalDiff > 180) {
-          alert(`No se puede extender: la duración total (${totalDiff} días) superaría el tope legal máximo de 180 días (6 meses).`);
+          showToast(`No se puede extender: la duración total (${totalDiff} días) supera el tope de 180 días.`, 'error');
           return;
         }
 
         r.dueDate = curr.toISOString().split('T')[0];
         saveState();
         refreshAllViews();
-        alert('Contrato extendido con éxito. Nueva fecha pactada de entrega: ' + r.dueDate);
+        showToast('Contrato extendido. Nueva entrega pactada: ' + r.dueDate, 'success');
       }
     }
 
@@ -1677,7 +1726,7 @@
     function confirmReturn() {
       const btn = document.getElementById('btnSubmitReturn');
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Procesando recepción...</span>';
+      btn.textContent = 'Procesando recepción...';
 
       setTimeout(() => {
         const rentalId = Number(document.getElementById('retTargetRentalId').value);
@@ -1694,10 +1743,10 @@
         saveState();
         closeModal('modalReturn');
         btn.disabled = false;
-        btn.innerHTML = 'Completar recepción';
+        btn.textContent = 'Completar recepción';
 
         refreshAllViews();
-        alert(`Devolución registrada con éxito. El auto ${r.plate} vuelve a estar DISPONIBLE.`);
+        showToast(`Devolución registrada. El vehículo ${r.plate} vuelve a estar disponible.`, 'success');
         viewInvoice(r.id);
       }, 400);
     }
@@ -1753,7 +1802,7 @@
           <div class="text-on-surface-variant dark:text-slate-400">
             <div>Cliente: ${c.name}</div>
             <div>Auto: ${v.brand} ${v.model} (${r.plate})</div>
-            <div>${days} días ${moraDays > 0 ? '• <span class="text-error font-bold">+' + moraDays + 'd mora</span>' : ''}</div>
+            <div>${days} días ${moraDays > 0 ? '<span class="text-error dark:text-red-400 font-bold ml-1">(+' + moraDays + 'd mora)</span>' : ''}</div>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
             <button onclick="viewInvoice(${r.id})" class="px-3 py-1.5 rounded-lg bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 font-semibold text-xs">Ver detalle factura</button>
@@ -1769,7 +1818,7 @@
       const v = vehicles.find(x => x.plate === r.plate) || { brand: 'Vehículo', model: r.plate, type: 'Económico' };
       const c = customers.find(x => x.id === r.customerId) || { name: 'Cliente', id: '000', phone: '-' };
 
-      document.getElementById('invNumber').textContent = 'FACTURA N° FAC-' + String(r.id).padStart(4, '0');
+      document.getElementById('invNumber').textContent = 'Factura N° FAC-' + String(r.id).padStart(4, '0');
       document.getElementById('invDate').textContent = 'Fecha: ' + (r.returnDate || new Date().toISOString().split('T')[0]);
 
       document.getElementById('invCustName').textContent = c.name;
