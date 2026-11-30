@@ -1,12 +1,22 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="light">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Neiva Rent a Car — Sistema de Gestión Operativa (Fase 6)</title>
+  <title>Alquiler de autos — Sistema de Gestión Operativa (Fase 6)</title>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('nrc_dark_mode');
+      const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('light', !isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#020617' : '#faf8ff';
+    })();
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: "class",
@@ -22,7 +32,6 @@
             "surface-container": "#eaedff",
             "surface-container-low": "#f2f3ff",
             "surface-container-high": "#e2e7ff",
-            "surface-container-lowest": "#ffffff",
             "on-surface": "#131b2e",
             "on-surface-variant": "#434655",
             outline: "#747686",
@@ -43,163 +52,157 @@
     };
   </script>
   <style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastIn 180ms ease-out forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     @media print {
-      body * { visibility: hidden; }
-      #invoiceModal, #invoiceModal * { visibility: visible; }
-      #invoiceModal { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; background: white; box-shadow: none; }
-      .no-print { display: none !important; }
+      #loginView, #appShell, #toastContainer, .no-print { display: none !important; }
+      #modalInvoice { position: static !important; background: transparent !important; padding: 0 !important; display: block !important; overflow: visible !important; }
+      #invoiceModal { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: none !important; margin: 0 !important; padding: 12px !important; }
     }
   </style>
 </head>
-<body class="bg-background text-on-surface font-sans antialiased selection:bg-primary-fixed selection:text-primary">
+<body class="bg-background text-on-surface dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-primary-fixed selection:text-primary transition-colors duration-200">
 
-  
-  
-  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-primary-fixed/20 via-background to-surface-container-high/40">
-    <div class="w-full max-w-md bg-surface rounded-2xl shadow-xl border border-outline-variant/40 p-8 relative z-10">
+  <div id="loginView" class="hidden min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-primary-fixed/20 via-background to-surface-container-high/40 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <div class="w-full max-w-md bg-surface dark:bg-slate-900 rounded-2xl shadow-xl border border-outline-variant/40 dark:border-slate-800 p-6 sm:p-8 relative z-10">
       <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md">
+        <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md shrink-0">
           <span class="material-symbols-outlined text-2xl">directions_car</span>
         </div>
         <div>
-          <h1 class="text-xl font-bold text-on-surface leading-tight">Neiva Rent a Car</h1>
-          <p class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Gestión Operativa • Huila</p>
-        </div>
-      </div>
-
-      <div class="bg-surface-container-low p-3.5 rounded-xl border border-outline-variant/30 mb-6">
-        <p class="text-xs text-on-surface font-semibold mb-2 flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-primary">badge</span>
-          Acceso rápido por perfil:
-        </p>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="fillLogin('lmendez', 'admin123')" class="px-2 py-1.5 bg-surface rounded-lg text-left border border-outline-variant/40 hover:border-primary hover:bg-primary-fixed/30 transition-all">
-            <span class="block text-[11px] font-bold text-primary">Admin</span>
-            <span class="block text-[10px] text-on-surface-variant">Laura M.</span>
-          </button>
-          <button onclick="fillLogin('crojas', 'emp123')" class="px-2 py-1.5 bg-surface rounded-lg text-left border border-outline-variant/40 hover:border-primary hover:bg-primary-fixed/30 transition-all">
-            <span class="block text-[11px] font-bold text-primary">Asesor</span>
-            <span class="block text-[10px] text-on-surface-variant">Carlos R.</span>
-          </button>
-          <button onclick="fillLogin('dtorres', 'cash123')" class="px-2 py-1.5 bg-surface rounded-lg text-left border border-outline-variant/40 hover:border-primary hover:bg-primary-fixed/30 transition-all">
-            <span class="block text-[11px] font-bold text-primary">Cajera</span>
-            <span class="block text-[10px] text-on-surface-variant">Diana T.</span>
-          </button>
+          <h1 class="text-xl font-bold tracking-tight text-on-surface dark:text-white leading-tight">Alquiler de autos</h1>
+          <p class="text-[13px] text-on-surface-variant dark:text-slate-400 font-medium">Gestión operativa, sede Neiva</p>
         </div>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-on-surface mb-1">Usuario</label>
+          <label class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Usuario</label>
           <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">person</span>
-            <input type="text" id="loginUsername" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="ej. lmendez"/>
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">person</span>
+            <input type="text" id="loginUsername" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="ej. lmendez"/>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-on-surface mb-1">Contraseña</label>
+          <label class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Contraseña</label>
           <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">lock</span>
-            <input type="password" id="loginPassword" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="••••••••"/>
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">lock</span>
+            <input type="password" id="loginPassword" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="••••••••"/>
           </div>
         </div>
-        <div id="loginError" class="hidden p-2 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
-          Credenciales incorrectas. Verifique e intente de nuevo.
+        <div id="loginError" class="hidden p-2.5 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
+          Credenciales incorrectas. Verifique usuario y contraseña e intente de nuevo.
         </div>
-        <button type="submit" class="w-full py-2.5 bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm rounded-lg transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
-          <span>Ingresar al Sistema</span>
+        <button type="submit" class="w-full py-2.5 bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm rounded-lg transition-all shadow-md hover:shadow-lg active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center justify-center gap-2">
+          <span>Ingresar al sistema</span>
           <span class="material-symbols-outlined text-lg">arrow_forward</span>
         </button>
       </form>
 
-      <div class="mt-6 pt-4 border-t border-outline-variant/30 text-center">
-        <span class="text-[11px] text-on-surface-variant font-medium">© 2026 Neiva Rent a Car • Neiva, Huila</span>
+      <div class="mt-6 pt-4 border-t border-outline-variant/30 dark:border-slate-800 text-center">
+        <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium">Alquiler de autos, Neiva (2026)</span>
       </div>
     </div>
   </div>
 
-  
-  
   <div id="appShell" class="hidden min-h-screen flex flex-col">
 
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-xs z-30 md:hidden"></div>
 
-    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-[260px] bg-surface border-r border-outline-variant/40 flex flex-col z-40 transition-transform duration-200 -translate-x-full md:translate-x-0">
-      <div class="h-16 px-4 flex items-center justify-between border-b border-outline-variant/30">
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-[260px] bg-surface dark:bg-slate-900 border-r border-outline-variant/40 dark:border-slate-800 flex flex-col z-40 transition-transform duration-200 -translate-x-full md:translate-x-0">
+      <div class="h-16 px-4 flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-sm">
             <span class="material-symbols-outlined text-xl">directions_car</span>
           </div>
           <div>
-            <span class="block font-bold text-sm text-on-surface leading-tight">Neiva Rent</span>
-            <span class="block text-[10px] text-on-surface-variant uppercase font-medium">Sede Principal</span>
+            <span class="block font-bold text-sm text-on-surface dark:text-white leading-tight">Alquiler de autos</span>
+            <span class="block text-[11px] text-on-surface-variant dark:text-slate-400 font-medium">Sede principal</span>
           </div>
         </div>
-        <button onclick="toggleSidebar(false)" class="md:hidden p-1 rounded-lg text-on-surface-variant hover:bg-surface-container">
+        <button onclick="toggleSidebar(false)" aria-label="Cerrar menú" class="md:hidden p-1.5 rounded-lg text-on-surface-variant dark:text-slate-400 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
 
-      <div class="px-4 pt-4 pb-2">
-        <span class="text-[11px] font-bold text-outline uppercase tracking-wider">Módulos del Sistema</span>
+      <div class="px-4 pt-5 pb-2">
+        <span class="text-xs font-semibold text-on-surface-variant dark:text-slate-400">Módulos del sistema</span>
       </div>
 
       <nav class="flex-1 px-3 space-y-1">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-surface-container text-primary">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-surface-container text-primary dark:bg-slate-800 dark:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">dashboard</span>
-          <span>Panel de Control</span>
+          <span>Panel de control</span>
         </button>
-        <button onclick="switchTab('fleet')" id="nav-fleet" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+        <button onclick="switchTab('fleet')" id="nav-fleet" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">directions_car</span>
-          <span>Gestión de Flota</span>
+          <span>Gestión de flota</span>
         </button>
-        <button onclick="switchTab('customers')" id="nav-customers" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+        <button onclick="switchTab('customers')" id="nav-customers" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">group</span>
           <span>Clientes</span>
         </button>
-        <button onclick="switchTab('rentals')" id="nav-rentals" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+        <button onclick="switchTab('rentals')" id="nav-rentals" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">key</span>
-          <span>Alquileres y Contratos</span>
+          <span>Alquileres y contratos</span>
         </button>
-        <button onclick="switchTab('invoices')" id="nav-invoices" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+        <button onclick="switchTab('invoices')" id="nav-invoices" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-xl">receipt_long</span>
           <span>Facturación</span>
         </button>
       </nav>
 
-      <div class="p-3 border-t border-outline-variant/30 bg-surface-container-low/50">
+      <div class="p-3.5 border-t border-outline-variant/30 dark:border-slate-800 bg-surface-container-low/50 dark:bg-slate-900/80">
         <div class="flex items-center justify-between text-xs">
           <div>
-            <span class="block font-semibold text-on-surface">Huila, Colombia</span>
-            <span class="block text-[11px] text-on-surface-variant">Tarifas en COP ($)</span>
+            <span class="block font-semibold text-on-surface dark:text-white">Neiva, Huila</span>
+            <span class="block text-[11px] text-on-surface-variant dark:text-slate-400">Tarifas en COP ($)</span>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success">EN LÍNEA</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">En línea</span>
         </div>
       </div>
     </aside>
 
     <div class="pl-0 md:pl-[260px] flex-1 flex flex-col">
 
-      <header class="h-16 bg-surface/95 backdrop-blur-md border-b border-outline-variant/40 px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+      <header class="h-16 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-outline-variant/40 dark:border-slate-800 px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 shadow-xs">
         <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-lg text-on-surface hover:bg-surface-container">
+          <button onclick="toggleSidebar(true)" aria-label="Abrir menú" class="md:hidden p-2 rounded-lg text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-2xl">menu</span>
           </button>
           <div class="hidden sm:block">
-            <h2 id="headerTitle" class="text-base font-bold text-on-surface leading-tight">Panel de Control Operativo</h2>
-            <p class="text-xs text-on-surface-variant">Sede Principal • Neiva, Huila</p>
+            <h2 id="headerTitle" class="text-base font-bold tracking-tight text-on-surface dark:text-white leading-tight">Panel de control operativo</h2>
+            <p class="text-xs text-on-surface-variant dark:text-slate-400">Sede principal, Neiva</p>
           </div>
         </div>
 
         <div class="flex items-center gap-3">
+          <button onclick="toggleDarkMode()" id="darkModeToggleBtn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema claro / oscuro" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center justify-center">
+            <span id="themeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
+          </button>
+
           <div class="text-right hidden sm:block">
-            <span id="userNameBadge" class="block text-sm font-semibold text-on-surface leading-tight">Laura Méndez</span>
-            <span id="userRoleBadge" class="block text-[11px] font-bold text-primary">ADMINISTRADOR</span>
+            <span id="userNameBadge" class="block text-sm font-semibold text-on-surface dark:text-white leading-tight">Laura Méndez</span>
+            <span id="userRoleBadge" class="block text-xs font-semibold text-primary dark:text-blue-400">Administrador</span>
           </div>
           <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm shadow-sm" id="userAvatar">
             LM
           </div>
-          <button onclick="handleLogout()" title="Cerrar sesión" class="p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container transition-colors">
+          <button onclick="handleLogout()" title="Cerrar sesión" aria-label="Cerrar sesión" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:text-error hover:bg-error-container dark:hover:bg-red-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">
             <span class="material-symbols-outlined text-xl">logout</span>
           </button>
         </div>
@@ -207,264 +210,275 @@
 
       <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
 
-        
-        
         <section id="tab-dashboard" class="space-y-6">
-          
-          <div id="moraAlertBanner" class="hidden p-4 rounded-xl bg-error-container text-on-error-container border border-error/30 flex items-center justify-between shadow-xs">
-            <div class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-2xl animate-pulse">warning</span>
-              <div>
-                <span class="font-bold text-sm block">Alerta de Devoluciones en Mora</span>
-                <span class="text-xs" id="moraAlertText">Hay 1 vehículo con retraso en la entrega pactada.</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="remindersContainer">
+            <div id="remindersCard24h" class="hidden p-4 rounded-xl bg-warning-container/40 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-warning/40 flex items-start gap-3 shadow-xs">
+              <span class="material-symbols-outlined text-2xl text-warning shrink-0">notifications_active</span>
+              <div class="flex-1 text-[13px]">
+                <span class="font-bold text-sm block">Aviso preventivo (Próximas entregas en 24h)</span>
+                <span id="reminders24hText">Hay contratos programados para devolución el día de hoy o mañana.</span>
               </div>
             </div>
-            <button onclick="switchTab('rentals')" class="px-3 py-1.5 bg-error text-white text-xs font-semibold rounded-lg hover:bg-error/90 transition-all">
-              Revisar Alquileres
-            </button>
+
+            <div id="moraAlertBanner" class="hidden p-4 rounded-xl bg-error-container/40 dark:bg-red-950/40 text-on-error-container dark:text-red-200 border border-error/40 flex items-start gap-3 shadow-xs">
+              <span class="material-symbols-outlined text-2xl text-error dark:text-red-400 shrink-0">warning</span>
+              <div class="flex-1 text-[13px]">
+                <span class="font-bold text-sm block">Alerta de mora en devolución</span>
+                <span id="moraAlertText">Hay vehículos con retraso en la entrega pactada.</span>
+              </div>
+              <button onclick="switchTab('rentals')" class="px-3 py-1.5 bg-error text-white text-xs font-semibold rounded-lg hover:bg-error/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error transition-all shrink-0">
+                Revisar
+              </button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-surface p-5 rounded-xl border border-outline-variant/40 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed dark:bg-blue-950 text-primary dark:text-blue-300 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">commute</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant font-medium block">Flota Total</span>
-                <span id="kpiTotalVehicles" class="text-2xl font-bold text-on-surface">5</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">Flota total</span>
+                <span id="kpiTotalVehicles" class="text-2xl font-bold tabular-nums text-on-surface dark:text-white">5</span>
               </div>
             </div>
-            <div class="bg-surface p-5 rounded-xl border border-outline-variant/40 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-success-container text-success flex items-center justify-center">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-success-container dark:bg-emerald-950 text-success dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">check_circle</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant font-medium block">Disponibles</span>
-                <span id="kpiAvailableVehicles" class="text-2xl font-bold text-success">3</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">Disponibles</span>
+                <span id="kpiAvailableVehicles" class="text-2xl font-bold tabular-nums text-success dark:text-emerald-400">3</span>
               </div>
             </div>
-            <div class="bg-surface p-5 rounded-xl border border-outline-variant/40 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-surface-container text-primary flex items-center justify-center">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">key</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant font-medium block">Alquileres Activos</span>
-                <span id="kpiActiveRentals" class="text-2xl font-bold text-primary">2</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">Alquileres activos</span>
+                <span id="kpiActiveRentals" class="text-2xl font-bold tabular-nums text-primary dark:text-blue-400">2</span>
               </div>
             </div>
-            <div class="bg-surface p-5 rounded-xl border border-outline-variant/40 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-warning-container text-warning flex items-center justify-center">
+            <div class="bg-surface dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-outline-variant/40 dark:border-slate-800 shadow-xs flex items-center gap-3.5 sm:gap-4">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-warning-container dark:bg-amber-950 text-warning dark:text-amber-400 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-2xl">schedule</span>
               </div>
-              <div>
-                <span class="text-xs text-on-surface-variant font-medium block">En Mora (+retraso)</span>
-                <span id="kpiOverdueRentals" class="text-2xl font-bold text-error">1</span>
+              <div class="min-w-0">
+                <span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium block truncate">En mora</span>
+                <span id="kpiOverdueRentals" class="text-2xl font-bold tabular-nums text-error dark:text-red-400">1</span>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button onclick="openNewRentalModal()" class="p-4 rounded-xl bg-primary text-on-primary flex items-center gap-3 hover:bg-primary-container transition-all shadow-sm">
-              <span class="material-symbols-outlined text-2xl">add_circle</span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+            <button onclick="openNewRentalModal()" class="p-4 rounded-xl bg-primary text-on-primary flex items-center gap-3 hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-2xl shrink-0">add_circle</span>
               <div class="text-left">
-                <span class="block font-bold text-sm">Nuevo Alquiler</span>
-                <span class="block text-xs text-on-primary/80">Crear contrato en 1 minuto</span>
+                <span class="block font-bold text-sm">Nuevo alquiler</span>
+                <span class="block text-xs text-on-primary/85">Emitir contrato</span>
               </div>
             </button>
-            <button onclick="openNewVehicleModal()" class="p-4 rounded-xl bg-surface border border-outline-variant/40 text-on-surface hover:bg-surface-container flex items-center gap-3 transition-all shadow-sm">
-              <span class="material-symbols-outlined text-2xl text-primary">directions_car</span>
+            <button onclick="openNewVehicleModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400 shrink-0">directions_car</span>
               <div class="text-left">
-                <span class="block font-bold text-sm">Registrar Vehículo</span>
-                <span class="block text-xs text-on-surface-variant">Añadir auto a la flota</span>
+                <span class="block font-bold text-sm">Registrar vehículo</span>
+                <span class="block text-xs text-on-surface-variant dark:text-slate-400">Añadir a la flota</span>
               </div>
             </button>
-            <button onclick="openNewCustomerModal()" class="p-4 rounded-xl bg-surface border border-outline-variant/40 text-on-surface hover:bg-surface-container flex items-center gap-3 transition-all shadow-sm">
-              <span class="material-symbols-outlined text-2xl text-primary">person_add</span>
+            <button onclick="openNewCustomerModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400 shrink-0">person_add</span>
               <div class="text-left">
-                <span class="block font-bold text-sm">Nuevo Cliente</span>
-                <span class="block text-xs text-on-surface-variant">Registrar arrendatario</span>
+                <span class="block font-bold text-sm">Nuevo cliente</span>
+                <span class="block text-xs text-on-surface-variant dark:text-slate-400">Registrar cliente</span>
               </div>
             </button>
           </div>
 
-          <div class="bg-surface rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
-            <div class="p-4 border-b border-outline-variant/30 flex items-center justify-between">
-              <h3 class="font-bold text-sm text-on-surface">Alquileres Recientes en Operación</h3>
-              <button onclick="switchTab('rentals')" class="text-xs font-semibold text-primary hover:underline">Ver todos</button>
+          <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="p-4 border-b border-outline-variant/30 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-bold text-sm text-on-surface dark:text-white">Alquileres recientes en operación</h3>
+              <button onclick="switchTab('rentals')" class="text-xs font-semibold text-primary dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1">Ver todos</button>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low text-on-surface-variant font-semibold">
+
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Contrato</th>
-                    <th class="p-3">Vehículo</th>
-                    <th class="p-3">Cliente</th>
-                    <th class="p-3">Entrega Pactada</th>
-                    <th class="p-3">Estado</th>
-                    <th class="p-3 text-right">Acción</th>
+                    <th class="p-3.5">Contrato</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Entrega pactada</th>
+                    <th class="p-3.5">Estado</th>
+                    <th class="p-3.5 text-right">Acción</th>
                   </tr>
                 </thead>
-                <tbody id="dashboardRentalsTable" class="divide-y divide-outline-variant/20">
-                  
+                <tbody id="dashboardRentalsTable" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
                 </tbody>
               </table>
+            </div>
+
+            <div id="dashboardRentalsMobileCards" class="block md:hidden p-3 space-y-3">
             </div>
           </div>
         </section>
 
-        
-        
         <section id="tab-fleet" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-lg text-on-surface">Gestión de Flota Vehicular</h3>
-              <p class="text-xs text-on-surface-variant">Inventario, tarifas COP y disponibilidad de flota</p>
+              <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Gestión de flota vehicular</h3>
+              <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Inventario, tarifas COP y disponibilidad de flota</p>
             </div>
-            <button onclick="openNewVehicleModal()" class="px-4 py-2 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button onclick="openNewVehicleModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">add</span>
-              <span>Registrar Vehículo</span>
+              <span>Registrar vehículo</span>
             </button>
           </div>
 
-          <div class="bg-surface p-3.5 rounded-xl border border-outline-variant/40 flex flex-col sm:flex-row gap-3 items-center justify-between shadow-xs">
+          <div class="bg-surface-container-low/70 dark:bg-slate-900/70 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-center justify-between">
             <div class="relative w-full sm:w-80">
-              <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">search</span>
-              <input type="text" id="fleetSearchInput" oninput="renderFleetTable()" placeholder="Buscar por placa, marca o modelo..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary"/>
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
+              <input type="text" id="fleetSearchInput" oninput="renderFleet()" placeholder="Buscar por placa, marca o modelo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-on-surface-variant font-medium">Estado:</span>
-              <select id="fleetStatusFilter" onchange="renderFleetTable()" class="px-2.5 py-1.5 text-xs rounded-lg border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary bg-surface">
+              <span class="text-[13px] text-on-surface-variant dark:text-slate-400 font-medium shrink-0">Estado:</span>
+              <select id="fleetStatusFilter" onchange="renderFleet()" class="w-full sm:w-auto px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                 <option value="ALL">Todos los estados</option>
                 <option value="AVAILABLE">Disponibles</option>
                 <option value="RENTED">Alquilados</option>
-                <option value="INACTIVE">Inactivos (Baja lógica)</option>
+                <option value="INACTIVE">Inactivos</option>
               </select>
             </div>
           </div>
 
-          <div class="bg-surface rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low text-on-surface-variant font-semibold">
+          <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Placa</th>
-                    <th class="p-3">Marca y Modelo</th>
-                    <th class="p-3">Gama / Tipo</th>
-                    <th class="p-3">Tarifa Diaria</th>
-                    <th class="p-3">Estado</th>
-                    <th class="p-3 text-right">Acciones</th>
+                    <th class="p-3.5">Placa</th>
+                    <th class="p-3.5">Marca y modelo</th>
+                    <th class="p-3.5">Gama / tipo</th>
+                    <th class="p-3.5">Tarifa diaria</th>
+                    <th class="p-3.5">Estado</th>
+                    <th class="p-3.5 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody id="fleetTableBody" class="divide-y divide-outline-variant/20">
-                  
+                <tbody id="fleetTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
                 </tbody>
               </table>
+            </div>
+
+            <div id="fleetMobileCards" class="block md:hidden p-3 space-y-3">
             </div>
           </div>
         </section>
 
-        
-        
         <section id="tab-customers" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-lg text-on-surface">Base de Arrendatarios y Clientes</h3>
-              <p class="text-xs text-on-surface-variant">Registro y consulta de clientes autorizados</p>
+              <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Base de arrendatarios y clientes</h3>
+              <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Registro y consulta de clientes nacionales y extranjeros</p>
             </div>
-            <button onclick="openNewCustomerModal()" class="px-4 py-2 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button onclick="openNewCustomerModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">person_add</span>
-              <span>Nuevo Cliente</span>
+              <span>Nuevo cliente</span>
             </button>
           </div>
 
-          <div class="bg-surface p-3.5 rounded-xl border border-outline-variant/40 flex items-center gap-3 shadow-xs">
-            <span class="material-symbols-outlined text-on-surface-variant text-lg">search</span>
-            <input type="text" id="customerSearchInput" oninput="renderCustomersTable()" placeholder="Buscar por cédula o nombre..." class="w-full text-xs focus:outline-none"/>
+          <div class="bg-surface-container-low/70 dark:bg-slate-900/70 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-800">
+            <div class="relative w-full sm:w-96">
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
+              <input type="text" id="customerSearchInput" oninput="renderCustomers()" placeholder="Buscar por documento o nombre completo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+            </div>
           </div>
 
-          <div class="bg-surface rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low text-on-surface-variant font-semibold">
+          <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Cédula / ID</th>
-                    <th class="p-3">Nombre Completo</th>
-                    <th class="p-3">Teléfono</th>
-                    <th class="p-3">Dirección</th>
-                    <th class="p-3">Historial</th>
+                    <th class="p-3.5">Documento</th>
+                    <th class="p-3.5">Nombre completo</th>
+                    <th class="p-3.5">Nacionalidad</th>
+                    <th class="p-3.5">Teléfono</th>
+                    <th class="p-3.5">Licencia</th>
+                    <th class="p-3.5">Historial</th>
                   </tr>
                 </thead>
-                <tbody id="customersTableBody" class="divide-y divide-outline-variant/20">
-                  
+                <tbody id="customersTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
                 </tbody>
               </table>
+            </div>
+
+            <div id="customersMobileCards" class="block md:hidden p-3 space-y-3">
             </div>
           </div>
         </section>
 
-        
-        
         <section id="tab-rentals" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-lg text-on-surface">Contratos de Alquiler y Control de Mora</h3>
-              <p class="text-xs text-on-surface-variant">Gestión de salidas, extensiones de plazo y liquidación de retrasos</p>
+              <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Contratos de alquiler y control de mora</h3>
+              <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Control de salidas, extensiones de plazo y liquidación de mora</p>
             </div>
-            <button onclick="openNewRentalModal()" class="px-4 py-2 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button onclick="openNewRentalModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">add_circle</span>
-              <span>Crear Nuevo Contrato</span>
+              <span>Crear nuevo contrato</span>
             </button>
           </div>
 
-          <div class="bg-surface rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low text-on-surface-variant font-semibold">
+          <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">ID</th>
-                    <th class="p-3">Vehículo</th>
-                    <th class="p-3">Cliente</th>
-                    <th class="p-3">Fecha Inicio</th>
-                    <th class="p-3">Entrega Pactada</th>
-                    <th class="p-3">Estado / Mora</th>
-                    <th class="p-3 text-right">Acciones</th>
+                    <th class="p-3.5">ID</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Fecha inicio</th>
+                    <th class="p-3.5">Entrega pactada</th>
+                    <th class="p-3.5">Estado / mora</th>
+                    <th class="p-3.5 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody id="rentalsTableBody" class="divide-y divide-outline-variant/20">
-                  
+                <tbody id="rentalsTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
                 </tbody>
               </table>
+            </div>
+
+            <div id="rentalsMobileCards" class="block md:hidden p-3 space-y-3">
             </div>
           </div>
         </section>
 
-        
-        
         <section id="tab-invoices" class="hidden space-y-4">
           <div>
-            <h3 class="font-bold text-lg text-on-surface">Módulo de Facturación y Liquidación</h3>
-            <p class="text-xs text-on-surface-variant">Historial de recibos emitidos con desglose de IVA (19%) y penalizaciones</p>
+            <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Módulo de facturación y liquidación</h3>
+            <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Historial de recibos emitidos con desglose de IVA (19%) y penalizaciones</p>
           </div>
 
-          <div class="bg-surface rounded-xl border border-outline-variant/40 overflow-hidden shadow-xs">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-surface-container-low text-on-surface-variant font-semibold">
+          <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
                   <tr>
-                    <th class="p-3">Factura N°</th>
-                    <th class="p-3">Fecha Emisión</th>
-                    <th class="p-3">Cliente</th>
-                    <th class="p-3">Vehículo</th>
-                    <th class="p-3">Días Contratados</th>
-                    <th class="p-3">Mora Liquidada</th>
-                    <th class="p-3">Total COP</th>
-                    <th class="p-3 text-right">Ver</th>
+                    <th class="p-3.5">Factura N°</th>
+                    <th class="p-3.5">Fecha emisión</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Días</th>
+                    <th class="p-3.5">Mora liquidada</th>
+                    <th class="p-3.5">Total COP</th>
+                    <th class="p-3.5 text-right">Ver</th>
                   </tr>
                 </thead>
-                <tbody id="invoicesTableBody" class="divide-y divide-outline-variant/20">
-                  
+                <tbody id="invoicesTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
                 </tbody>
               </table>
+            </div>
+
+            <div id="invoicesMobileCards" class="block md:hidden p-3 space-y-3">
             </div>
           </div>
         </section>
@@ -473,39 +487,36 @@
     </div>
   </div>
 
-  
-
-  
-  <div id="modalNewVehicle" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-xl border border-outline-variant/40 space-y-4">
-      <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
-        <h4 class="font-bold text-base text-on-surface flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">directions_car</span>
-          Registrar Nuevo Vehículo
+  <div id="modalNewVehicle" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800 pb-3">
+        <h4 class="font-bold text-base text-on-surface dark:text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-blue-400">directions_car</span>
+          Registrar nuevo vehículo
         </h4>
-        <button onclick="closeModal('modalNewVehicle')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalNewVehicle')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-      <form onsubmit="handleSaveVehicle(event)" class="space-y-3 text-xs">
+      <form id="formNewVehicle" onsubmit="handleSaveVehicle(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold mb-1">Placa (ej. ABC123)</label>
-          <input type="text" id="vPlate" required maxlength="7" class="w-full px-3 py-2 rounded-lg border border-outline-variant uppercase focus:ring-2 focus:ring-primary focus:outline-none"/>
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Placa del vehículo</label>
+          <input type="text" id="vPlate" required maxlength="6" pattern="^[A-Za-z]{3}[0-9]{3}$" title="Debe contener 3 letras seguidas de 3 números (ej. ABC123)" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white uppercase focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. ABC123"/>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Marca</label>
-            <input type="text" id="vBrand" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Chevrolet"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Marca</label>
+            <input type="text" id="vBrand" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Chevrolet"/>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Modelo / Año</label>
-            <input type="text" id="vModel" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Onix 2024"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Modelo / Año</label>
+            <input type="text" id="vModel" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Tracker 2024"/>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Gama / Tipo</label>
-            <select id="vType" class="w-full px-2.5 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none bg-surface">
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Gama / tipo</label>
+            <select id="vType" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none">
               <option value="Económico">Económico</option>
               <option value="Gama media">Gama media</option>
               <option value="Camioneta / SUV">Camioneta / SUV</option>
@@ -513,165 +524,219 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Tarifa diaria (COP)</label>
-            <input type="number" id="vRate" required min="10000" step="5000" class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="120000"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tarifa diaria (COP)</label>
+            <input type="number" id="vRate" required min="50000" max="2500000" step="5000" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="120000"/>
           </div>
         </div>
         <div>
-          <label class="block font-semibold mb-1">Recargo de Lujo (si aplica, COP)</label>
-          <input type="number" id="vSurcharge" min="0" step="5000" value="0" class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none"/>
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Recargo diario de lujo (si aplica)</label>
+          <input type="number" id="vSurcharge" min="0" max="1000000" step="5000" value="0" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
         </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
-          <button type="button" onclick="closeModal('modalNewVehicle')" class="px-4 py-2 rounded-lg border border-outline-variant font-semibold hover:bg-surface-container">Cancelar</button>
-          <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary-container">Guardar Vehículo</button>
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modalNewVehicle')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+          <button type="submit" id="btnSubmitVehicle" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container shadow-sm transition-all flex items-center justify-center gap-2">Guardar vehículo</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="modalNewCustomer" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-xl border border-outline-variant/40 space-y-4">
-      <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
-        <h4 class="font-bold text-base text-on-surface flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">person_add</span>
-          Registrar Nuevo Cliente
+  <div id="modalNewCustomer" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800 pb-3">
+        <h4 class="font-bold text-base text-on-surface dark:text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-blue-400">person_add</span>
+          Registrar nuevo cliente
         </h4>
-        <button onclick="closeModal('modalNewCustomer')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalNewCustomer')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-      <form onsubmit="handleSaveCustomer(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Cédula / Número de Documento</label>
-          <input type="text" id="cDocument" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. 1075634521"/>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Nombre Completo</label>
-          <input type="text" id="cName" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Carlos Eduardo Sánchez"/>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
+      <form id="formNewCustomer" onsubmit="handleSaveCustomer(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Teléfono Móvil</label>
-            <input type="tel" id="cPhone" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. 3123456789"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tipo de documento</label>
+            <select id="cDocType" onchange="updateDocValidation()" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none">
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="CE">Cédula de extranjería</option>
+              <option value="PASAPORTE">Pasaporte</option>
+              <option value="DNI">DNI extranjero</option>
+            </select>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Dirección (Neiva)</label>
-            <input type="text" id="cAddress" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Cra 7 # 15-30"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Número de documento</label>
+            <input type="text" id="cDocument" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="1075634521"/>
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
-          <button type="button" onclick="closeModal('modalNewCustomer')" class="px-4 py-2 rounded-lg border border-outline-variant font-semibold hover:bg-surface-container">Cancelar</button>
-          <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary-container">Guardar Cliente</button>
+
+        <div>
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Nombre completo</label>
+          <input type="text" id="cName" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Andrés Felipe Cuellar"/>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">País de residencia</label>
+            <input type="text" id="cCountry" required value="Colombia" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Teléfono de contacto</label>
+            <div class="flex gap-2 w-full">
+              <select id="cPhonePrefix" class="w-28 shrink-0 px-2 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white text-[11px] focus:ring-2 focus:ring-primary focus:outline-none">
+                <option value="+57">+57 (COL)</option>
+                <option value="+1">+1 (USA)</option>
+                <option value="+34">+34 (ESP)</option>
+                <option value="+52">+52 (MEX)</option>
+                <option value="+54">+54 (ARG)</option>
+                <option value="+593">+593 (ECU)</option>
+              </select>
+              <input type="tel" id="cPhone" required pattern="^[0-9]{7,12}$" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="3124567890"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">N° Licencia de conducción</label>
+            <input type="text" id="cLicense" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="LIC-984321"/>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Vigencia de licencia</label>
+            <input type="date" id="cLicenseExpiry" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Dirección de residencia</label>
+          <input type="text" id="cAddress" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="Cra 5 # 10-20, Neiva"/>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modalNewCustomer')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+          <button type="submit" id="btnSubmitCustomer" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container shadow-sm transition-all flex items-center justify-center gap-2">Guardar cliente</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="modalNewRental" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-xl border border-outline-variant/40 space-y-4">
-      <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
-        <h4 class="font-bold text-base text-on-surface flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">key</span>
-          Registrar Contrato de Alquiler
+  <div id="modalNewRental" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800 pb-3">
+        <h4 class="font-bold text-base text-on-surface dark:text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-blue-400">key</span>
+          Registrar contrato de alquiler
         </h4>
-        <button onclick="closeModal('modalNewRental')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalNewRental')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-      <form onsubmit="handleSaveRental(event)" class="space-y-3 text-xs">
+      <form id="formNewRental" onsubmit="handleSaveRental(event)" class="space-y-3.5 text-xs">
         <div>
-          <label class="block font-semibold mb-1">Seleccionar Vehículo Disponible</label>
-          <select id="rVehicleSelect" onchange="updateRentalCalc()" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none bg-surface">
-            
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs text-primary dark:text-blue-400">directions_car</span>
+            <span>Vehículo disponible</span>
+          </label>
+          <select id="rVehicleSelect" onchange="updateRentalCalc()" required class="w-full min-w-0 max-w-full px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white truncate focus:ring-2 focus:ring-primary focus:outline-none">
           </select>
+          <div id="rVehiclePreview" class="mt-1"></div>
         </div>
+
         <div>
-          <label class="block font-semibold mb-1">Seleccionar Cliente</label>
-          <select id="rCustomerSelect" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none bg-surface">
-            
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs text-primary dark:text-blue-400">person</span>
+            <span>Cliente arrendatario</span>
+          </label>
+          <select id="rCustomerSelect" onchange="updateRentalCalc()" required class="w-full min-w-0 max-w-full px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white truncate focus:ring-2 focus:ring-primary focus:outline-none">
           </select>
+          <div id="rCustomerPreview" class="mt-1"></div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Fecha de Inicio</label>
-            <input type="date" id="rStartDate" onchange="updateRentalCalc()" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de entrega (Inicio)</label>
+            <input type="date" id="rStartDate" onchange="syncDateBounds()" required class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+            <span class="text-[10px] text-on-surface-variant dark:text-slate-400">Máx. 30 días a futuro</span>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Fecha de Entrega Pactada</label>
-            <input type="date" id="rDueDate" onchange="updateRentalCalc()" required class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none"/>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución (Fin)</label>
+            <input type="date" id="rDueDate" onchange="updateRentalCalc()" required class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+            <span class="text-[10px] text-on-surface-variant dark:text-slate-400">Mínimo 1 día de alquiler</span>
           </div>
         </div>
 
-        <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 space-y-1">
+        <div id="rentalRangeError" class="hidden p-2 rounded-lg bg-error-container text-on-error-container text-xs font-semibold">
+          Error en el rango de fechas. La duración máxima permitida es de 180 días (6 meses).
+        </div>
+
+        <div class="p-3 bg-surface-container-low dark:bg-slate-800/60 rounded-xl border border-outline-variant/30 dark:border-slate-700 space-y-1">
           <div class="flex justify-between">
-            <span class="text-on-surface-variant">Días calculados:</span>
-            <span id="calcDays" class="font-bold text-on-surface">1 día</span>
+            <span class="text-on-surface-variant dark:text-slate-400">Días calculados:</span>
+            <span id="calcDays" class="font-bold text-on-surface dark:text-white">1 día</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-on-surface-variant">Tarifa por día:</span>
-            <span id="calcRate" class="font-bold text-on-surface">$ 0 COP</span>
+            <span class="text-on-surface-variant dark:text-slate-400">Tarifa por día:</span>
+            <span id="calcRate" class="font-bold text-on-surface dark:text-white">$ 0 COP</span>
           </div>
-          <div class="flex justify-between border-t border-outline-variant/30 pt-1">
-            <span class="font-bold text-on-surface">Subtotal pactado:</span>
-            <span id="calcSubtotal" class="font-bold text-primary text-sm">$ 0 COP</span>
+          <div class="flex justify-between border-t border-outline-variant/30 dark:border-slate-700 pt-1">
+            <span class="font-bold text-on-surface dark:text-white">Subtotal pactado:</span>
+            <span id="calcSubtotal" class="font-bold text-primary dark:text-blue-400 text-sm">$ 0 COP</span>
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
-          <button type="button" onclick="closeModal('modalNewRental')" class="px-4 py-2 rounded-lg border border-outline-variant font-semibold hover:bg-surface-container">Cancelar</button>
-          <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary-container">Emitir Contrato</button>
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modalNewRental')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+          <button type="submit" id="btnSubmitRental" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container shadow-sm transition-all flex items-center justify-center gap-2">Emitir contrato</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="modalDeactivate" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-xl border border-outline-variant/40 text-center space-y-4">
-      <div class="w-12 h-12 rounded-full bg-error-container text-error mx-auto flex items-center justify-center">
+  <div id="modalDeactivate" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-error-container dark:bg-red-950 text-error dark:text-red-400 mx-auto flex items-center justify-center">
         <span class="material-symbols-outlined text-2xl">no_crash</span>
       </div>
       <div>
-        <h4 class="font-bold text-base text-on-surface">¿Dar de baja este vehículo?</h4>
-        <p class="text-xs text-on-surface-variant mt-1" id="deactivateText">
+        <h4 class="font-bold text-base text-on-surface dark:text-white">¿Dar de baja este vehículo?</h4>
+        <p class="text-xs text-on-surface-variant dark:text-slate-400 mt-1" id="deactivateText">
           El vehículo pasará a estado INACTIVO y no podrá ser alquilado hasta que sea reactivado.
         </p>
       </div>
       <input type="hidden" id="deactivatePlate"/>
-      <div class="flex justify-center gap-2 pt-2">
-        <button onclick="closeModal('modalDeactivate')" class="px-4 py-2 text-xs rounded-lg border border-outline-variant font-semibold hover:bg-surface-container">Cancelar</button>
-        <button onclick="confirmDeactivate()" class="px-4 py-2 text-xs bg-error text-white rounded-lg font-semibold hover:bg-error/90 shadow-sm">Confirmar Baja del Vehículo</button>
+      <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
+        <button onclick="closeModal('modalDeactivate')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+        <button onclick="confirmDeactivate()" class="w-full py-2.5 px-4 bg-error text-white font-semibold text-sm rounded-xl hover:bg-error/90 shadow-sm transition-all flex items-center justify-center">Confirmar baja</button>
       </div>
     </div>
   </div>
 
-  <div id="modalReturn" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-xl border border-outline-variant/40 space-y-4">
-      <div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
-        <h4 class="font-bold text-base text-on-surface flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">assignment_turned_in</span>
-          Registrar Devolución de Vehículo
+  <div id="modalReturn" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800 pb-3">
+        <h4 class="font-bold text-base text-on-surface dark:text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-blue-400">assignment_turned_in</span>
+          Registrar devolución de vehículo
         </h4>
-        <button onclick="closeModal('modalReturn')" class="text-on-surface-variant hover:text-error">
+        <button onclick="closeModal('modalReturn')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
 
       <div class="text-xs space-y-3">
-        <div class="p-3 bg-surface-container-low rounded-xl space-y-1">
-          <div class="flex justify-between"><span class="text-on-surface-variant">Contrato:</span><span id="retRentalId" class="font-bold">#</span></div>
-          <div class="flex justify-between"><span class="text-on-surface-variant">Vehículo:</span><span id="retVehiclePlate" class="font-bold"></span></div>
-          <div class="flex justify-between"><span class="text-on-surface-variant">Cliente:</span><span id="retCustomerName" class="font-bold"></span></div>
-          <div class="flex justify-between"><span class="text-on-surface-variant">Fecha Pactada:</span><span id="retDueDate" class="font-bold"></span></div>
+        <div class="p-3 bg-surface-container-low dark:bg-slate-800/60 rounded-xl space-y-1">
+          <div class="flex justify-between"><span class="text-on-surface-variant dark:text-slate-400">Contrato:</span><span id="retRentalId" class="font-bold">#</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant dark:text-slate-400">Vehículo:</span><span id="retVehiclePlate" class="font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant dark:text-slate-400">Cliente:</span><span id="retCustomerName" class="font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant dark:text-slate-400">Fecha pactada:</span><span id="retDueDate" class="font-bold"></span></div>
         </div>
 
         <div>
-          <label class="block font-semibold mb-1">Fecha Real de Recepción del Auto</label>
-          <input type="date" id="retActualDate" onchange="recalculateReturnMora()" class="w-full px-3 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:outline-none"/>
+          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución real</label>
+          <input type="date" id="retActualDate" onchange="recalculateReturnMora()" class="w-full px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
         </div>
 
-        <div id="retMoraBanner" class="p-3 rounded-xl bg-error-container text-on-error-container border border-error/30 space-y-1">
+        <div id="retMoraBanner" class="p-3 rounded-xl bg-error-container/40 dark:bg-red-950/40 text-on-error-container dark:text-red-200 border border-error/30 space-y-1">
           <div class="flex items-center gap-1.5 font-bold">
-            <span class="material-symbols-outlined text-sm">warning</span>
+            <span class="material-symbols-outlined text-sm text-error dark:text-red-400">warning</span>
             <span>Penalización por mora detectada:</span>
           </div>
           <div class="flex justify-between text-xs">
@@ -679,185 +744,158 @@
             <span id="retMoraDays" class="font-bold">2 días</span>
           </div>
           <div class="flex justify-between text-xs">
-            <span>Tarifa penalización ($50.000 COP/d):</span>
+            <span>Tarifa de penalización diaria:</span>
             <span id="retMoraPenalty" class="font-bold">$ 100.000 COP</span>
           </div>
         </div>
 
-        <div id="retNoMoraBanner" class="p-3 rounded-xl bg-success-container text-success border border-success/30 flex items-center gap-2">
+        <div id="retNoMoraBanner" class="p-3 rounded-xl bg-success-container/40 dark:bg-emerald-950/40 text-success dark:text-emerald-300 border border-success/30 flex items-center gap-2">
           <span class="material-symbols-outlined text-lg">check_circle</span>
-          <span class="font-semibold">Devolución a tiempo. Sin penalización por mora.</span>
+          <span class="font-semibold">Devolución a tiempo. Sin cobro de mora.</span>
         </div>
 
         <input type="hidden" id="retTargetRentalId"/>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
-          <button type="button" onclick="closeModal('modalReturn')" class="px-4 py-2 rounded-lg border border-outline-variant font-semibold hover:bg-surface-container">Cancelar</button>
-          <button type="button" onclick="confirmReturn()" class="px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary-container">Completar Recepción</button>
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
+          <button type="button" onclick="closeModal('modalReturn')" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+          <button type="button" id="btnSubmitReturn" onclick="confirmReturn()" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container shadow-sm transition-all flex items-center justify-center gap-2">Completar recepción</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="modalInvoice" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div id="invoiceModal" class="bg-surface rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-outline-variant/40 space-y-4 my-8">
-
-      <div class="border-b-2 border-primary/20 pb-4 flex items-start justify-between">
+  <div id="modalInvoice" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div id="invoiceModal" class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-8 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+      
+      <div class="border-b-2 border-primary/20 pb-4 flex items-start justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+            <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-lg">directions_car</span>
             </div>
-            <h3 class="font-extrabold text-base text-primary">NEIVA RENT A CAR S.A.S.</h3>
+            <h3 class="font-extrabold text-base text-primary dark:text-blue-400">Alquiler de autos</h3>
           </div>
-          <p class="text-[11px] text-on-surface-variant mt-1">Sede Principal Neiva • Huila, Colombia</p>
-          <p class="text-[11px] text-on-surface-variant">Cra 5 # 10-20, Neiva, Huila • PBX: (608) 871-2345</p>
+          <p class="text-xs text-on-surface-variant dark:text-slate-400 mt-1">Sede principal, Neiva, Huila</p>
+          <p class="text-xs text-on-surface-variant dark:text-slate-400">Cra 5 # 10-20, PBX (608) 871-2345</p>
         </div>
-        <div class="text-right">
-          <span class="block text-xs font-bold text-primary" id="invNumber">FACTURA N° FAC-0001</span>
-          <span class="block text-[11px] text-on-surface-variant" id="invDate">Fecha: 21/11/2026</span>
-          <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success">PAGADA</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4 text-xs bg-surface-container-low p-3.5 rounded-xl border border-outline-variant/30">
-        <div>
-          <span class="block text-[10px] uppercase font-bold text-outline">Datos del Cliente:</span>
-          <span id="invCustName" class="block font-semibold text-on-surface">Andrés Felipe Cuellar</span>
-          <span id="invCustId" class="block text-on-surface-variant">CC: 1.075.634.521</span>
-          <span id="invCustPhone" class="block text-on-surface-variant">Tel: 312 456 7890</span>
-        </div>
-        <div>
-          <span class="block text-[10px] uppercase font-bold text-outline">Detalles del Servicio:</span>
-          <span id="invVehInfo" class="block font-semibold text-on-surface">Mazda CX-30 (DEF456)</span>
-          <span id="invPeriod" class="block text-on-surface-variant">12/09/2026 al 15/09/2026</span>
-          <span id="invOperator" class="block text-on-surface-variant">Asesor: Carlos Rojas</span>
+        <div class="text-right tabular-nums">
+          <span class="block text-xs font-bold text-primary dark:text-blue-400" id="invNumber">Factura N° FAC-0001</span>
+          <span class="block text-xs text-on-surface-variant dark:text-slate-400" id="invDate">Fecha: 24/11/2026</span>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Pagada</span>
         </div>
       </div>
 
-      <div class="text-xs space-y-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-surface-container-low dark:bg-slate-800/60 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-700">
+        <div>
+          <span class="block text-xs font-semibold text-on-surface-variant dark:text-slate-300 mb-0.5">Datos del cliente</span>
+          <span id="invCustName" class="block font-semibold text-on-surface dark:text-white">Andrés Felipe Cuellar</span>
+          <span id="invCustId" class="block text-on-surface-variant dark:text-slate-400 tabular-nums">CC: 1.075.634.521</span>
+          <span id="invCustPhone" class="block text-on-surface-variant dark:text-slate-400 tabular-nums">Tel: 312 456 7890</span>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-on-surface-variant dark:text-slate-300 mb-0.5">Detalles del servicio</span>
+          <span id="invVehInfo" class="block font-semibold text-on-surface dark:text-white">Mazda CX-30 (DEF456)</span>
+          <span id="invPeriod" class="block text-on-surface-variant dark:text-slate-400 tabular-nums">12/09/2026 al 15/09/2026</span>
+          <span id="invOperator" class="block text-on-surface-variant dark:text-slate-400">Asesor: Carlos Rojas</span>
+        </div>
+      </div>
+
+      <div class="text-[13px] space-y-2 tabular-nums">
         <table class="w-full text-left">
-          <thead class="border-b border-outline-variant/40 text-[10px] uppercase text-outline font-bold">
+          <thead class="border-b border-outline-variant/40 dark:border-slate-700 text-xs text-on-surface-variant dark:text-slate-300 font-semibold">
             <tr>
-              <th class="py-1.5">Concepto</th>
-              <th class="py-1.5 text-center">Cantidad</th>
-              <th class="py-1.5 text-right">Valor Unit.</th>
-              <th class="py-1.5 text-right">Total</th>
+              <th class="py-2">Concepto</th>
+              <th class="py-2 text-center">Cantidad</th>
+              <th class="py-2 text-right">Valor unit.</th>
+              <th class="py-2 text-right">Total</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-outline-variant/20">
+          <tbody class="divide-y divide-outline-variant/20 dark:divide-slate-800">
             <tr>
-              <td class="py-2" id="invDescDays">Alquiler de vehículo estándar</td>
-              <td class="py-2 text-center" id="invQtyDays">3 días</td>
-              <td class="py-2 text-right" id="invUnitRate">$ 150.000</td>
-              <td class="py-2 text-right font-medium" id="invSubtotalDays">$ 450.000</td>
+              <td class="py-2.5 text-on-surface dark:text-slate-200" id="invDescDays">Alquiler de vehículo estándar</td>
+              <td class="py-2.5 text-center text-on-surface dark:text-slate-200" id="invQtyDays">3 días</td>
+              <td class="py-2.5 text-right text-on-surface dark:text-slate-200" id="invUnitRate">$ 150.000</td>
+              <td class="py-2.5 text-right font-medium text-on-surface dark:text-white" id="invSubtotalDays">$ 450.000</td>
             </tr>
             <tr id="invRowSurcharge" class="hidden">
-              <td class="py-2">Recargo especial vehículo gama alta / lujo</td>
-              <td class="py-2 text-center">1 servicio</td>
-              <td class="py-2 text-right" id="invUnitSurcharge">$ 100.000</td>
-              <td class="py-2 text-right font-medium" id="invTotalSurcharge">$ 100.000</td>
+              <td class="py-2.5 text-on-surface dark:text-slate-200">Recargo especial vehículo gama alta / lujo</td>
+              <td class="py-2.5 text-center text-on-surface dark:text-slate-200">1 servicio</td>
+              <td class="py-2.5 text-right text-on-surface dark:text-slate-200" id="invUnitSurcharge">$ 100.000</td>
+              <td class="py-2.5 text-right font-medium text-on-surface dark:text-white" id="invTotalSurcharge">$ 100.000</td>
             </tr>
-            <tr id="invRowPenalty" class="hidden text-error">
-              <td class="py-2 font-medium">Penalización por mora (entrega tardía)</td>
-              <td class="py-2 text-center" id="invQtyMora">2 días</td>
-              <td class="py-2 text-right">$ 50.000</td>
-              <td class="py-2 text-right font-bold" id="invTotalPenalty">$ 100.000</td>
+            <tr id="invRowPenalty" class="hidden text-error dark:text-red-400">
+              <td class="py-2.5 font-medium">Penalización por mora (entrega tardía)</td>
+              <td class="py-2.5 text-center" id="invQtyMora">2 días</td>
+              <td class="py-2.5 text-right">$ 50.000</td>
+              <td class="py-2.5 text-right font-bold" id="invTotalPenalty">$ 100.000</td>
             </tr>
           </tbody>
         </table>
 
-        <div class="border-t-2 border-outline-variant/40 pt-2 space-y-1">
-          <div class="flex justify-between text-on-surface-variant">
+        <div class="border-t-2 border-outline-variant/40 dark:border-slate-700 pt-2.5 space-y-1 text-xs">
+          <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
             <span>Subtotal:</span>
-            <span id="invSubtotalGross" class="font-medium">$ 450.000 COP</span>
+            <span id="invSubtotalGross" class="font-medium text-on-surface dark:text-white">$ 450.000 COP</span>
           </div>
-          <div class="flex justify-between text-on-surface-variant">
+          <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
             <span>IVA discriminado (19% ref.):</span>
-            <span id="invIva" class="font-medium">$ 85.500 COP</span>
+            <span id="invIva" class="font-medium text-on-surface dark:text-white">$ 85.500 COP</span>
           </div>
-          <div class="flex justify-between text-base font-extrabold text-primary border-t border-outline-variant/30 pt-1.5">
-            <span>TOTAL LIQUIDADO:</span>
+          <div class="flex justify-between text-base font-extrabold text-primary dark:text-blue-400 border-t border-outline-variant/30 dark:border-slate-800 pt-2">
+            <span>Total liquidado:</span>
             <span id="invGrandTotal">$ 450.000 COP</span>
           </div>
         </div>
       </div>
 
-      <div class="pt-3 border-t border-outline-variant/30 text-center text-[10px] text-on-surface-variant space-y-1">
-        <p>Factura por computador habilitada mediante resolución DIAN vigente • Neiva, Huila</p>
+      <div class="pt-3 border-t border-outline-variant/30 dark:border-slate-800 text-center text-[11px] text-on-surface-variant dark:text-slate-400 space-y-1">
+        <p>Factura expedida por computador. Transacción completada con éxito.</p>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2 no-print">
-        <button onclick="closeModal('modalInvoice')" class="px-4 py-2 text-xs rounded-lg border border-outline-variant font-semibold hover:bg-surface-container">Cerrar</button>
-        <button onclick="window.print()" class="px-4 py-2 text-xs bg-primary text-on-primary rounded-lg font-semibold hover:bg-primary-container flex items-center gap-1.5 shadow-sm">
-          <span class="material-symbols-outlined text-base">print</span>
-          <span>Imprimir / Guardar PDF</span>
+      <div class="flex items-center gap-2.5 pt-3 border-t border-outline-variant/30 dark:border-slate-800 no-print">
+        <button onclick="closeModal('modalInvoice')" class="flex-1 py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors">Cerrar</button>
+        <button onclick="window.print()" title="Imprimir en papel" aria-label="Imprimir factura" class="py-2.5 px-3.5 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors flex items-center justify-center">
+          <span class="material-symbols-outlined text-lg">print</span>
+        </button>
+        <button onclick="downloadInvoicePDF()" class="flex-[1.4] py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shadow-sm transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base">download</span>
+          <span>Descargar PDF</span>
         </button>
       </div>
 
     </div>
   </div>
 
-  
-  
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
   <script>
-    const USERS = [
-      { username: 'lmendez', pass: 'admin123', name: 'Laura Méndez', role: 'ADMIN' },
-      { username: 'crojas',  pass: 'emp123',   name: 'Carlos Rojas', role: 'EMPLOYEE' },
-      { username: 'dtorres', pass: 'cash123',  name: 'Diana Torres', role: 'CASHIER' }
-    ];
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
 
-    const INITIAL_VEHICLES = [
-      { plate: 'ABC123', brand: 'Chevrolet', model: 'Spark GT', type: 'Económico', rate: 90000, surcharge: 0, status: 'AVAILABLE' },
-      { plate: 'DEF456', brand: 'Mazda', model: 'CX-30 Touring', type: 'Gama media', rate: 150000, surcharge: 0, status: 'AVAILABLE' },
-      { plate: 'GHI789', brand: 'BMW', model: 'Serie 4 Gran Coupé', type: 'Gama alta / Lujo', rate: 350000, surcharge: 100000, status: 'AVAILABLE' },
-      { plate: 'JKL012', brand: 'Renault', model: 'Logan Zen', type: 'Económico', rate: 85000, surcharge: 0, status: 'RENTED' },
-      { plate: 'TOY789', brand: 'Toyota', model: 'Hilux 4x4 Diesel', type: 'Camioneta / SUV', rate: 280000, surcharge: 0, status: 'AVAILABLE' }
-    ];
+      const styles = {
+        success: 'bg-surface dark:bg-slate-900 border-success/40 text-on-surface dark:text-white',
+        error: 'bg-surface dark:bg-slate-900 border-error/50 text-error dark:text-red-300',
+        warning: 'bg-surface dark:bg-slate-900 border-warning/50 text-amber-900 dark:text-amber-200'
+      };
+      const icons = {
+        success: { name: 'check_circle', cls: 'text-success dark:text-emerald-400' },
+        error: { name: 'error', cls: 'text-error dark:text-red-400' },
+        warning: { name: 'warning', cls: 'text-warning dark:text-amber-400' }
+      };
+      const ic = icons[type] || icons.success;
 
-    const INITIAL_CUSTOMERS = [
-      { id: '1075634521', name: 'Andrés Felipe Cuellar', phone: '3124567890', address: 'Cra 5 # 10-20, Neiva' },
-      { id: '52741963',   name: 'Marcela Rincón', phone: '3009876543', address: 'Calle 8 # 3-14, Neiva' }
-    ];
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-[13px] font-medium ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span class="material-symbols-outlined text-lg shrink-0 mt-0.5 ${ic.cls}">${ic.name}</span><span class="flex-1 leading-snug">${message}</span>`;
+      container.appendChild(toast);
 
-    const INITIAL_RENTALS = [
-      {
-        id: 1,
-        plate: 'ABC123',
-        customerId: '1075634521',
-        startDate: '2026-09-01',
-        dueDate: '2026-09-04',
-        returnDate: '2026-09-04',
-        dailyRate: 90000,
-        surcharge: 0,
-        operator: 'Carlos Rojas',
-        returned: true
-      },
-      {
-        id: 2,
-        plate: 'GHI789',
-        customerId: '52741963',
-        startDate: '2026-09-05',
-        dueDate: '2026-09-08',
-        returnDate: '2026-09-10', // 2 días de retraso
-        dailyRate: 350000,
-        surcharge: 100000,
-        operator: 'Diana Torres',
-        returned: true
-      },
-      {
-        id: 3,
-        plate: 'JKL012',
-        customerId: '1075634521',
-        startDate: getRelativeDate(-5),
-        dueDate: getRelativeDate(-2), // 2 días vencido hoy
-        returnDate: null,
-        dailyRate: 85000,
-        surcharge: 0,
-        operator: 'Carlos Rojas',
-        returned: false
-      }
-    ];
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 200ms ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
 
     function getRelativeDate(offsetDays) {
       const d = new Date();
@@ -865,83 +903,138 @@
       return d.toISOString().split('T')[0];
     }
 
-    // Inicializar o cargar desde localStorage
     let currentUser = null;
-    let vehicles = JSON.parse(localStorage.getItem('nrc_vehicles')) || INITIAL_VEHICLES;
-    let customers = JSON.parse(localStorage.getItem('nrc_customers')) || INITIAL_CUSTOMERS;
-    let rentals = JSON.parse(localStorage.getItem('nrc_rentals')) || INITIAL_RENTALS;
+    let vehicles = [];
+    let customers = [];
+    let rentals = [];
 
-    function saveState() {
-      localStorage.setItem('nrc_vehicles', JSON.stringify(vehicles));
-      localStorage.setItem('nrc_customers', JSON.stringify(customers));
-      localStorage.setItem('nrc_rentals', JSON.stringify(rentals));
+    async function apiRequest(url, method = 'GET', payload = null) {
+      const opts = { method, headers: {} };
+      if (payload !== null) {
+        opts.headers['Content-Type'] = 'application/json; charset=utf-8';
+        opts.body = JSON.stringify(payload);
+      }
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Error en la comunicación con el servidor');
+      }
+      return data;
     }
 
-    // Formateador de moneda COP
+    async function loadStateFromServer() {
+      const data = await apiRequest('/api/state');
+      vehicles = data.vehicles || [];
+      customers = data.customers || [];
+      rentals = data.rentals || [];
+      refreshAllViews();
+    }
+
     function formatCOP(val) {
       return '$ ' + Number(val).toLocaleString('es-CO') + ' COP';
     }
 
-    function fillLogin(u, p) {
-      document.getElementById('loginUsername').value = u;
-      document.getElementById('loginPassword').value = p;
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.documentElement.classList.toggle('light', !isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#020617' : '#faf8ff';
+      localStorage.setItem('nrc_dark_mode', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
     }
 
-    function handleLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('loginUsername').value.trim();
-      const p = document.getElementById('loginPassword').value.trim();
-      const user = USERS.find(x => x.username.toLowerCase() === u.toLowerCase() && x.pass === p);
-
-      if (user) {
-        currentUser = user;
-        document.getElementById('loginError').classList.add('hidden');
-        document.getElementById('loginView').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-
-        // Actualizar datos del usuario activo
-        document.getElementById('userNameBadge').textContent = user.name;
-        document.getElementById('userRoleBadge').textContent = user.role;
-        document.getElementById('userAvatar').textContent = user.name.split(' ').map(n=>n[0]).join('').substring(0,2);
-
-        // Renderizar vistas
-        refreshAllViews();
+    function initTheme() {
+      const saved = localStorage.getItem('nrc_dark_mode');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').textContent = 'light_mode';
       } else {
-        document.getElementById('loginError').classList.remove('hidden');
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeIcon').textContent = 'dark_mode';
       }
     }
 
-    function handleLogout() {
+    async function enterApp(user) {
+      currentUser = user;
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      const roleLabels = { ADMIN: 'Administrador', EMPLOYEE: 'Asesor', CASHIER: 'Cajera' };
+      document.getElementById('userNameBadge').textContent = currentUser.name;
+      document.getElementById('userRoleBadge').textContent = roleLabels[currentUser.role] || currentUser.role;
+      document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+
+      const savedTab = sessionStorage.getItem('nrc_active_tab');
+      if (savedTab && ['dashboard', 'fleet', 'customers', 'rentals', 'invoices'].includes(savedTab)) {
+        switchTab(savedTab);
+      }
+
+      await loadStateFromServer();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value.trim();
+      const errEl = document.getElementById('loginError');
+
+      try {
+        const res = await apiRequest('/api/login', 'POST', { username: u, password: p });
+        await enterApp(res.user);
+      } catch (err) {
+        errEl.textContent = err.message || 'Credenciales incorrectas. Verifique usuario y contraseña e intente de nuevo.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function restoreSession() {
+      try {
+        const res = await apiRequest('/api/me');
+        if (res.ok && res.user) {
+          await enterApp(res.user);
+          return;
+        }
+      } catch (_) {
+        // Sin sesión activa en el servidor
+      }
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function handleLogout() {
+      try {
+        await apiRequest('/api/logout', 'POST');
+      } catch (_) {}
       currentUser = null;
+      sessionStorage.removeItem('nrc_active_tab');
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('loginUsername').value = '';
       document.getElementById('loginPassword').value = '';
     }
 
-    // NAVEGACIÓN Y TABS
     function switchTab(tabId) {
+      sessionStorage.setItem('nrc_active_tab', tabId);
       const tabs = ['dashboard', 'fleet', 'customers', 'rentals', 'invoices'];
       tabs.forEach(t => {
         const sec = document.getElementById('tab-' + t);
         const btn = document.getElementById('nav-' + t);
         if (t === tabId) {
           sec.classList.remove('hidden');
-          btn.classList.add('bg-surface-container', 'text-primary', 'font-semibold');
-          btn.classList.remove('text-on-surface-variant', 'font-medium');
+          btn.classList.add('bg-surface-container', 'text-primary', 'font-semibold', 'dark:bg-slate-800', 'dark:text-blue-400');
+          btn.classList.remove('text-on-surface-variant', 'font-medium', 'dark:text-slate-300');
         } else {
           sec.classList.add('hidden');
-          btn.classList.remove('bg-surface-container', 'text-primary', 'font-semibold');
-          btn.classList.add('text-on-surface-variant', 'font-medium');
+          btn.classList.remove('bg-surface-container', 'text-primary', 'font-semibold', 'dark:bg-slate-800', 'dark:text-blue-400');
+          btn.classList.add('text-on-surface-variant', 'font-medium', 'dark:text-slate-300');
         }
       });
 
       const titles = {
-        dashboard: 'Panel de Control Operativo',
-        fleet: 'Gestión de Flota Vehicular',
-        customers: 'Base de Clientes y Arrendatarios',
-        rentals: 'Contratos y Operaciones de Alquiler',
-        invoices: 'Módulo de Facturación y Liquidación'
+        dashboard: 'Panel de control operativo',
+        fleet: 'Gestión de flota vehicular',
+        customers: 'Base de clientes y arrendatarios',
+        rentals: 'Contratos y operaciones de alquiler',
+        invoices: 'Módulo de facturación y liquidación'
       };
       document.getElementById('headerTitle').textContent = titles[tabId];
       toggleSidebar(false);
@@ -963,28 +1056,37 @@
       document.getElementById(modalId).classList.add('hidden');
     }
 
-    // RENDERIZADO Y LÓGICA DE VISTAS
     function refreshAllViews() {
       renderDashboard();
-      renderFleetTable();
-      renderCustomersTable();
-      renderRentalsTable();
-      renderInvoicesTable();
+      renderFleet();
+      renderCustomers();
+      renderRentals();
+      renderInvoices();
     }
 
-    // DASHBOARD
     function renderDashboard() {
       const totalV = vehicles.length;
       const availV = vehicles.filter(v => v.status === 'AVAILABLE').length;
       const activeR = rentals.filter(r => !r.returned).length;
       
       const today = new Date().toISOString().split('T')[0];
+      const tomorrow = getRelativeDate(1);
+      
       const overdueR = rentals.filter(r => !r.returned && r.dueDate < today).length;
+      const due24h = rentals.filter(r => !r.returned && (r.dueDate === today || r.dueDate === tomorrow)).length;
 
       document.getElementById('kpiTotalVehicles').textContent = totalV;
       document.getElementById('kpiAvailableVehicles').textContent = availV;
       document.getElementById('kpiActiveRentals').textContent = activeR;
       document.getElementById('kpiOverdueRentals').textContent = overdueR;
+
+      const card24h = document.getElementById('remindersCard24h');
+      if (due24h > 0) {
+        card24h.classList.remove('hidden');
+        document.getElementById('reminders24hText').textContent = `Hay ${due24h} contrato(s) con devolución programada en las próximas 24 horas.`;
+      } else {
+        card24h.classList.add('hidden');
+      }
 
       const banner = document.getElementById('moraAlertBanner');
       if (overdueR > 0) {
@@ -994,9 +1096,11 @@
         banner.classList.add('hidden');
       }
 
-      // Tabla de alquileres recientes
       const tbody = document.getElementById('dashboardRentalsTable');
+      const mcards = document.getElementById('dashboardRentalsMobileCards');
       tbody.innerHTML = '';
+      mcards.innerHTML = '';
+
       const recent = [...rentals].reverse().slice(0, 4);
 
       recent.forEach(r => {
@@ -1004,36 +1108,56 @@
         const c = customers.find(x => x.id === r.customerId) || { name: 'Cliente' };
         const isOverdue = !r.returned && r.dueDate < today;
 
-        let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success">FINALIZADO</span>';
+        let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Finalizado</span>';
         if (!r.returned) {
           if (isOverdue) {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error animate-pulse">EN MORA</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-error-container text-error dark:bg-red-950 dark:text-red-400">En mora</span>';
           } else {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-fixed text-primary">EN CURSO</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-fixed text-primary dark:bg-blue-950 dark:text-blue-300">En curso</span>';
           }
         }
 
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-primary">#${r.id}</td>
-          <td class="p-3"><span class="font-bold">${v.brand} ${v.model}</span> <span class="text-on-surface-variant font-mono">(${r.plate})</span></td>
+          <td class="p-3 font-mono font-bold text-primary dark:text-blue-400">#${r.id}</td>
+          <td class="p-3"><span class="font-bold">${v.brand} ${v.model}</span> <span class="text-on-surface-variant dark:text-slate-400 font-mono">(${r.plate})</span></td>
           <td class="p-3">${c.name}</td>
           <td class="p-3">${r.dueDate}</td>
           <td class="p-3">${statusBadge}</td>
           <td class="p-3 text-right">
-            <button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-semibold text-[11px]">Ver Factura</button>
+            <button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container dark:bg-slate-800 hover:bg-surface-container-high dark:hover:bg-slate-700 text-primary dark:text-blue-400 font-semibold text-[11px]">Ver factura</button>
           </td>
         `;
         tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-primary dark:text-blue-400 text-xs">Contrato #${r.id}</span>
+            ${statusBadge}
+          </div>
+          <div class="text-xs">
+            <span class="font-bold block">${v.brand} ${v.model} (${r.plate})</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block">Cliente: ${c.name}</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block">Entrega: ${r.dueDate}</span>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
+            <button onclick="viewInvoice(${r.id})" class="px-3 py-1.5 rounded-lg bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 font-semibold text-xs">Ver factura</button>
+          </div>
+        `;
+        mcards.appendChild(card);
       });
     }
 
-    function renderFleetTable() {
+    function renderFleet() {
       const q = (document.getElementById('fleetSearchInput').value || '').toLowerCase().trim();
       const statusF = document.getElementById('fleetStatusFilter').value;
       const tbody = document.getElementById('fleetTableBody');
+      const mcards = document.getElementById('fleetMobileCards');
       tbody.innerHTML = '';
+      mcards.innerHTML = '';
 
       const filtered = vehicles.filter(v => {
         const matchQ = v.plate.toLowerCase().includes(q) || v.brand.toLowerCase().includes(q) || v.model.toLowerCase().includes(q) || v.type.toLowerCase().includes(q);
@@ -1042,44 +1166,62 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-on-surface-variant">No se encontraron vehículos registrados con esos criterios.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-on-surface-variant dark:text-slate-400">No se encontraron vehículos registrados con esos criterios.</td></tr>';
+        mcards.innerHTML = '<div class="p-6 text-center text-on-surface-variant dark:text-slate-400 text-xs">No se encontraron vehículos.</div>';
         return;
       }
 
       filtered.forEach(v => {
         let pill = '';
         if (v.status === 'AVAILABLE') {
-          pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success">DISPONIBLE</span>';
+          pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Disponible</span>';
         } else if (v.status === 'RENTED') {
-          pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container text-primary">ALQUILADO</span>';
+          pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container text-primary dark:bg-slate-800 dark:text-blue-300">Alquilado</span>';
         } else {
-          pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error">INACTIVO (BAJA)</span>';
+          pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error dark:bg-red-950 dark:text-red-400">Inactivo (Baja)</span>';
         }
 
         let actionBtns = '';
         if (v.status === 'AVAILABLE') {
           actionBtns = `
-            <button onclick="promptDeactivate('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error hover:bg-error-container transition-colors" title="Dar de baja este auto">Dar de baja</button>
+            <button onclick="promptDeactivate('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error dark:text-red-400 hover:bg-error-container dark:hover:bg-red-950 transition-colors" title="Dar de baja este auto">Dar de baja</button>
           `;
         } else if (v.status === 'INACTIVE') {
           actionBtns = `
-            <button onclick="reactivateVehicle('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-success hover:bg-success-container transition-colors">Reactivar</button>
+            <button onclick="reactivateVehicle('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-success dark:text-emerald-400 hover:bg-success-container dark:hover:bg-emerald-950 transition-colors">Reactivar</button>
           `;
         } else {
-          actionBtns = `<span class="text-[11px] text-on-surface-variant italic">En contrato</span>`;
+          actionBtns = `<span class="text-[11px] text-on-surface-variant dark:text-slate-400 italic">En contrato</span>`;
         }
 
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-on-surface">${v.plate}</td>
+          <td class="p-3 font-mono font-bold text-on-surface dark:text-white">${v.plate}</td>
           <td class="p-3"><span class="font-bold">${v.brand}</span> ${v.model}</td>
           <td class="p-3">${v.type}</td>
-          <td class="p-3 font-semibold text-on-surface">${formatCOP(v.rate)}</td>
+          <td class="p-3 font-semibold text-on-surface dark:text-slate-200">${formatCOP(v.rate)}</td>
           <td class="p-3">${pill}</td>
           <td class="p-3 text-right">${actionBtns}</td>
         `;
         tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-sm text-on-surface dark:text-white">${v.plate}</span>
+            ${pill}
+          </div>
+          <div class="text-xs">
+            <span class="font-bold block">${v.brand} ${v.model}</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block tabular-nums">${v.type}, tarifa ${formatCOP(v.rate)}/día</span>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
+            ${actionBtns}
+          </div>
+        `;
+        mcards.appendChild(card);
       });
     }
 
@@ -1087,28 +1229,34 @@
       document.getElementById('modalNewVehicle').classList.remove('hidden');
     }
 
-    function handleSaveVehicle(e) {
+    async function handleSaveVehicle(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnSubmitVehicle');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
       const plate = document.getElementById('vPlate').value.trim().toUpperCase();
-      if (vehicles.some(v => v.plate === plate)) {
-        alert('Ya existe un vehículo registrado con la placa ' + plate);
-        return;
-      }
-      const newV = {
+      const payload = {
         plate,
         brand: document.getElementById('vBrand').value.trim(),
         model: document.getElementById('vModel').value.trim(),
         type: document.getElementById('vType').value,
         rate: Number(document.getElementById('vRate').value),
-        surcharge: Number(document.getElementById('vSurcharge').value) || 0,
-        status: 'AVAILABLE'
+        surcharge: Number(document.getElementById('vSurcharge').value) || 0
       };
-      vehicles.push(newV);
-      saveState();
-      closeModal('modalNewVehicle');
-      renderFleetTable();
-      renderDashboard();
-      alert('Vehículo ' + plate + ' registrado exitosamente.');
+
+      try {
+        await apiRequest('/api/vehicles', 'POST', payload);
+        closeModal('modalNewVehicle');
+        document.getElementById('formNewVehicle').reset();
+        await loadStateFromServer();
+        showToast('Vehículo ' + plate + ' guardado en la base de datos.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar vehículo';
+      }
     }
 
     function promptDeactivate(plate) {
@@ -1119,77 +1267,141 @@
       document.getElementById('modalDeactivate').classList.remove('hidden');
     }
 
-    function confirmDeactivate() {
+    async function confirmDeactivate() {
       const plate = document.getElementById('deactivatePlate').value;
-      const v = vehicles.find(x => x.plate === plate);
-      if (v) {
-        v.status = 'INACTIVE';
-        saveState();
+      try {
+        await apiRequest('/api/vehicles/status', 'POST', { plate, status: 'INACTIVE' });
         closeModal('modalDeactivate');
-        renderFleetTable();
-        renderDashboard();
+        await loadStateFromServer();
+        showToast('Vehículo ' + plate + ' dado de baja.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
       }
     }
 
-    function reactivateVehicle(plate) {
-      const v = vehicles.find(x => x.plate === plate);
-      if (v) {
-        v.status = 'AVAILABLE';
-        saveState();
-        renderFleetTable();
-        renderDashboard();
+    async function reactivateVehicle(plate) {
+      try {
+        await apiRequest('/api/vehicles/status', 'POST', { plate, status: 'AVAILABLE' });
+        await loadStateFromServer();
+        showToast('Vehículo ' + plate + ' reactivado.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
       }
     }
 
-    // CLIENTES
-    function renderCustomersTable() {
+    function renderCustomers() {
       const q = (document.getElementById('customerSearchInput').value || '').toLowerCase().trim();
       const tbody = document.getElementById('customersTableBody');
+      const mcards = document.getElementById('customersMobileCards');
       tbody.innerHTML = '';
+      mcards.innerHTML = '';
 
-      const filtered = customers.filter(c => c.name.toLowerCase().includes(q) || c.id.includes(q));
+      const filtered = customers.filter(c => c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || (c.country && c.country.toLowerCase().includes(q)));
+      
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-on-surface-variant dark:text-slate-400">No se encontraron clientes registrados con esos criterios.</td></tr>';
+        mcards.innerHTML = '<div class="p-6 text-center text-on-surface-variant dark:text-slate-400 text-xs">No se encontraron clientes.</div>';
+        return;
+      }
+
       filtered.forEach(c => {
         const rentalCount = rentals.filter(r => r.customerId === c.id).length;
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold">${c.id}</td>
+          <td class="p-3 font-mono font-bold text-on-surface dark:text-white"><span class="text-[10px] text-primary dark:text-blue-400 font-semibold">[${c.docType || 'CC'}]</span> ${c.id}</td>
           <td class="p-3 font-semibold">${c.name}</td>
+          <td class="p-3 text-on-surface-variant dark:text-slate-300">${c.country || 'Colombia'}</td>
           <td class="p-3">${c.phone}</td>
-          <td class="p-3 text-on-surface-variant">${c.address}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container text-primary">${rentalCount} alquiler(es)</span></td>
+          <td class="p-3.5 text-xs text-on-surface dark:text-slate-200 tabular-nums">${c.license || 'N/A'} <span class="text-[11px] text-on-surface-variant dark:text-slate-400 block">Vence: ${c.licenseExpiry || 'Vigente'}</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-300">${rentalCount} alquiler(es)</span></td>
         `;
         tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-1.5 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-on-surface dark:text-white">${c.name}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400">${rentalCount} contratos</span>
+          </div>
+          <div class="text-on-surface-variant dark:text-slate-400 space-y-0.5 tabular-nums">
+            <div><span class="font-semibold text-primary dark:text-blue-400">[${c.docType || 'CC'}]</span> ${c.id}, ${c.country || 'Colombia'}</div>
+            <div>Tel: ${c.phone}</div>
+            <div>Licencia: ${c.license || 'N/A'} (Vence: ${c.licenseExpiry || 'Vigente'})</div>
+            <div>Dir: ${c.address}</div>
+          </div>
+        `;
+        mcards.appendChild(card);
       });
     }
 
     function openNewCustomerModal() {
+      document.getElementById('cLicenseExpiry').min = new Date().toISOString().split('T')[0];
       document.getElementById('modalNewCustomer').classList.remove('hidden');
     }
 
-    function handleSaveCustomer(e) {
-      e.preventDefault();
-      const id = document.getElementById('cDocument').value.trim();
-      if (customers.some(c => c.id === id)) {
-        alert('Ya existe un cliente con ese documento.');
-        return;
+    function updateDocValidation() {
+      const type = document.getElementById('cDocType').value;
+      const input = document.getElementById('cDocument');
+      if (type === 'CC') {
+        input.pattern = "^[0-9]{6,10}$";
+        input.title = "Para Cédula de Ciudadanía ingrese entre 6 y 10 dígitos numéricos.";
+        input.placeholder = "ej. 1075634521";
+      } else {
+        input.removeAttribute('pattern');
+        input.removeAttribute('title');
+        input.placeholder = "Número de pasaporte / CE / DNI";
       }
-      customers.push({
-        id,
-        name: document.getElementById('cName').value.trim(),
-        phone: document.getElementById('cPhone').value.trim(),
-        address: document.getElementById('cAddress').value.trim()
-      });
-      saveState();
-      closeModal('modalNewCustomer');
-      renderCustomersTable();
-      alert('Cliente registrado con éxito.');
     }
 
-    // ALQUILERES (CONTRATOS)
-    function renderRentalsTable() {
+    async function handleSaveCustomer(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitCustomer');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      const today = new Date().toISOString().split('T')[0];
+      const licenseExp = document.getElementById('cLicenseExpiry').value;
+      if (licenseExp < today) {
+        showToast('La licencia de conducción ingresada ya está vencida. Ingrese una fecha vigente.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Guardar cliente';
+        return;
+      }
+
+      const phonePrefix = document.getElementById('cPhonePrefix').value;
+      const rawPhone = document.getElementById('cPhone').value.trim();
+      const payload = {
+        docType: document.getElementById('cDocType').value,
+        id: document.getElementById('cDocument').value.trim(),
+        name: document.getElementById('cName').value.trim(),
+        country: document.getElementById('cCountry').value.trim(),
+        phone: `${phonePrefix} ${rawPhone}`,
+        license: document.getElementById('cLicense').value.trim(),
+        licenseExpiry: licenseExp,
+        address: document.getElementById('cAddress').value.trim()
+      };
+
+      try {
+        await apiRequest('/api/customers', 'POST', payload);
+        closeModal('modalNewCustomer');
+        document.getElementById('formNewCustomer').reset();
+        await loadStateFromServer();
+        showToast('Cliente guardado en la base de datos.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar cliente';
+      }
+    }
+
+    function renderRentals() {
       const tbody = document.getElementById('rentalsTableBody');
+      const mcards = document.getElementById('rentalsMobileCards');
       tbody.innerHTML = '';
+      mcards.innerHTML = '';
       const today = new Date().toISOString().split('T')[0];
 
       rentals.forEach(r => {
@@ -1197,29 +1409,29 @@
         const c = customers.find(x => x.id === r.customerId) || { name: 'Cliente' };
 
         const isOverdue = !r.returned && r.dueDate < today;
-        let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-container text-success">FINALIZADO</span>';
-        let actionBtn = `<button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-semibold text-[11px]">Ver Factura</button>`;
+        let statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Finalizado</span>';
+        let actionBtn = `<button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container dark:bg-slate-800 hover:bg-surface-container-high dark:hover:bg-slate-700 text-primary dark:text-blue-400 font-semibold text-xs">Ver factura</button>`;
 
         if (!r.returned) {
           if (isOverdue) {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error animate-pulse">EN MORA (+retraso)</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-error-container text-error dark:bg-red-950 dark:text-red-400">En mora (+retraso)</span>';
           } else {
-            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-fixed text-primary">ACTIVO</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-fixed text-primary dark:bg-blue-950 dark:text-blue-300">Activo</span>';
           }
 
           actionBtn = `
             <div class="flex justify-end gap-1.5">
               <button onclick="promptReturn(${r.id})" class="px-2 py-1 rounded bg-primary text-white font-semibold text-[11px] hover:bg-primary-container">Recibir / Retorno</button>
-              <button onclick="extendRentalDays(${r.id})" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container font-semibold text-[11px]" title="Extender plazo de entrega">+ Días</button>
+              <button onclick="extendRentalDays(${r.id})" class="px-2 py-1 rounded border border-outline-variant dark:border-slate-700 hover:bg-surface-container dark:hover:bg-slate-800 font-semibold text-[11px]" title="Extender plazo de entrega">+ Días</button>
             </div>
           `;
         }
 
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-primary">#${r.id}</td>
-          <td class="p-3"><span class="font-bold">${v.brand} ${v.model}</span> <span class="font-mono text-on-surface-variant">(${r.plate})</span></td>
+          <td class="p-3 font-mono font-bold text-primary dark:text-blue-400">#${r.id}</td>
+          <td class="p-3"><span class="font-bold">${v.brand} ${v.model}</span> <span class="font-mono text-on-surface-variant dark:text-slate-400">(${r.plate})</span></td>
           <td class="p-3">${c.name}</td>
           <td class="p-3">${r.startDate}</td>
           <td class="p-3 font-semibold">${r.dueDate}</td>
@@ -1227,6 +1439,24 @@
           <td class="p-3 text-right">${actionBtn}</td>
         `;
         tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-primary dark:text-blue-400">Contrato #${r.id}</span>
+            ${statusBadge}
+          </div>
+          <div>
+            <span class="font-bold block text-sm">${v.brand} ${v.model} (${r.plate})</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block">Cliente: ${c.name}</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block">Plazo: ${r.startDate} al ${r.dueDate}</span>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
+            ${actionBtn}
+          </div>
+        `;
+        mcards.appendChild(card);
       });
     }
 
@@ -1236,14 +1466,14 @@
       const avail = vehicles.filter(v => v.status === 'AVAILABLE');
 
       if (avail.length === 0) {
-        alert('No hay vehículos disponibles en la flota en este momento.');
+        showToast('No hay vehículos disponibles en la flota en este momento.', 'warning');
         return;
       }
 
       avail.forEach(v => {
         const opt = document.createElement('option');
         opt.value = v.plate;
-        opt.textContent = `${v.plate} - ${v.brand} ${v.model} (${v.type}) • ${formatCOP(v.rate)}/d`;
+        opt.textContent = `${v.plate} - ${v.brand} ${v.model}`;
         vSelect.appendChild(opt);
       });
 
@@ -1252,17 +1482,45 @@
       customers.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c.id;
-        opt.textContent = `${c.name} (CC: ${c.id})`;
+        opt.textContent = c.name;
         cSelect.appendChild(opt);
       });
 
       const today = new Date().toISOString().split('T')[0];
-      const tomorrow = getRelativeDate(3);
-      document.getElementById('rStartDate').value = today;
-      document.getElementById('rDueDate').value = tomorrow;
+      const maxStart = getRelativeDate(30);
+
+      const startInput = document.getElementById('rStartDate');
+      startInput.min = today;
+      startInput.max = maxStart;
+      startInput.value = today;
+
+      syncDateBounds();
+      document.getElementById('modalNewRental').classList.remove('hidden');
+      updateRentalCalc();
+    }
+
+    function syncDateBounds() {
+      const startDateVal = document.getElementById('rStartDate').value;
+      if (!startDateVal) return;
+
+      const startDate = new Date(startDateVal);
+      const minDue = new Date(startDate);
+      minDue.setDate(minDue.getDate() + 1);
+
+      const maxDue = new Date(startDate);
+      maxDue.setDate(maxDue.getDate() + 180);
+
+      const dueInput = document.getElementById('rDueDate');
+      dueInput.min = minDue.toISOString().split('T')[0];
+      dueInput.max = maxDue.toISOString().split('T')[0];
+
+      if (!dueInput.value || dueInput.value < dueInput.min || dueInput.value > dueInput.max) {
+        const defaultDue = new Date(startDate);
+        defaultDue.setDate(defaultDue.getDate() + 3);
+        dueInput.value = defaultDue.toISOString().split('T')[0];
+      }
 
       updateRentalCalc();
-      document.getElementById('modalNewRental').classList.remove('hidden');
     }
 
     function updateRentalCalc() {
@@ -1273,57 +1531,92 @@
       const s = new Date(document.getElementById('rStartDate').value);
       const e = new Date(document.getElementById('rDueDate').value);
       let diff = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
-      if (diff <= 0) diff = 1;
+      
+      const errBox = document.getElementById('rentalRangeError');
+      const submitBtn = document.getElementById('btnSubmitRental');
+
+      if (diff <= 0 || diff > 180) {
+        errBox.classList.remove('hidden');
+        if (diff > 180) {
+          errBox.textContent = `La duración seleccionada (${diff} días) supera el tope máximo permitido de 180 días (6 meses).`;
+        } else {
+          errBox.textContent = 'La fecha de entrega debe ser al menos 1 día posterior a la fecha de inicio.';
+        }
+        submitBtn.disabled = true;
+        return;
+      } else {
+        errBox.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
 
       document.getElementById('calcDays').textContent = diff + ' día(s)';
       document.getElementById('calcRate').textContent = formatCOP(v.rate);
       document.getElementById('calcSubtotal').textContent = formatCOP(diff * v.rate);
+
+      const vPrev = document.getElementById('rVehiclePreview');
+      if (vPrev && v) {
+        vPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">Gama: <strong class="text-primary dark:text-blue-400">${v.type}</strong>, tarifa <strong class="text-on-surface dark:text-slate-200">${formatCOP(v.rate)}/día</strong></span>`;
+      }
+
+      const custId = document.getElementById('rCustomerSelect')?.value;
+      const c = customers.find(x => x.id === custId);
+      const cPrev = document.getElementById('rCustomerPreview');
+      if (cPrev && c) {
+        cPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">${c.docType || 'CC'}: <strong class="text-on-surface dark:text-slate-200">${c.id}</strong>, licencia <strong class="text-emerald-600 dark:text-emerald-400">${c.licenseExpiry || 'Vigente'}</strong></span>`;
+      }
     }
 
-    function handleSaveRental(e) {
+    async function handleSaveRental(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnSubmitRental');
+      btn.disabled = true;
+      btn.textContent = 'Emitiendo contrato...';
+
       const plate = document.getElementById('rVehicleSelect').value;
       const customerId = document.getElementById('rCustomerSelect').value;
       const startDate = document.getElementById('rStartDate').value;
       const dueDate = document.getElementById('rDueDate').value;
 
-      const v = vehicles.find(x => x.plate === plate);
-      if (!v) return;
+      const customer = customers.find(c => c.id === customerId);
+      if (customer && customer.licenseExpiry && customer.licenseExpiry < dueDate) {
+        showToast(`La licencia del cliente vence el ${customer.licenseExpiry}, antes de la fecha pactada (${dueDate}).`, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Emitir contrato';
+        return;
+      }
 
-      const newId = rentals.length > 0 ? Math.max(...rentals.map(r => r.id)) + 1 : 1;
-      const newRental = {
-        id: newId,
-        plate,
-        customerId,
-        startDate,
-        dueDate,
-        returnDate: null,
-        dailyRate: v.rate,
-        surcharge: v.surcharge || 0,
-        operator: currentUser ? currentUser.name : 'Laura Méndez',
-        returned: false
-      };
-
-      v.status = 'RENTED';
-      rentals.push(newRental);
-      saveState();
-
-      closeModal('modalNewRental');
-      refreshAllViews();
-      alert(`Contrato #${newId} emitido con éxito. El auto ${plate} ahora está ALQUILADO.`);
+      try {
+        const res = await apiRequest('/api/rentals', 'POST', {
+          plate,
+          customerId,
+          startDate,
+          dueDate,
+          userId: currentUser ? currentUser.id : 1
+        });
+        closeModal('modalNewRental');
+        document.getElementById('formNewRental').reset();
+        await loadStateFromServer();
+        showToast(`Contrato #${res.id} emitido para el vehículo ${plate}.`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Emitir contrato';
+      }
     }
 
-    function extendRentalDays(rentalId) {
+    async function extendRentalDays(rentalId) {
       const r = rentals.find(x => x.id === rentalId);
       if (!r) return;
       const days = prompt('¿Cuántos días adicionales desea extender el contrato #' + rentalId + '?:', '2');
       if (days && !isNaN(days) && Number(days) > 0) {
-        const curr = new Date(r.dueDate);
-        curr.setDate(curr.getDate() + Number(days));
-        r.dueDate = curr.toISOString().split('T')[0];
-        saveState();
-        refreshAllViews();
-        alert('Contrato extendido. Nueva fecha de entrega pactada: ' + r.dueDate);
+        try {
+          const res = await apiRequest('/api/rentals/extend', 'POST', { rentalId, days: Number(days) });
+          await loadStateFromServer();
+          showToast('Contrato extendido. Nueva entrega pactada: ' + res.dueDate, 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
       }
     }
 
@@ -1370,29 +1663,33 @@
       }
     }
 
-    function confirmReturn() {
+    async function confirmReturn() {
+      const btn = document.getElementById('btnSubmitReturn');
+      btn.disabled = true;
+      btn.textContent = 'Procesando recepción...';
+
       const rentalId = Number(document.getElementById('retTargetRentalId').value);
-      const r = rentals.find(x => x.id === rentalId);
-      if (!r) return;
-
       const returnDate = document.getElementById('retActualDate').value;
-      r.returnDate = returnDate;
-      r.returned = true;
 
-      const v = vehicles.find(x => x.plate === r.plate);
-      if (v) v.status = 'AVAILABLE';
-
-      saveState();
-      closeModal('modalReturn');
-      refreshAllViews();
-
-      alert(`Devolución registrada con éxito. El auto ${r.plate} vuelve a estar DISPONIBLE.`);
-      viewInvoice(r.id);
+      try {
+        const res = await apiRequest('/api/rentals/return', 'POST', { rentalId, returnDate });
+        closeModal('modalReturn');
+        await loadStateFromServer();
+        showToast(`Devolución registrada. El vehículo ${res.plate} vuelve a estar disponible.`, 'success');
+        viewInvoice(rentalId);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Completar recepción';
+      }
     }
 
-    function renderInvoicesTable() {
+    function renderInvoices() {
       const tbody = document.getElementById('invoicesTableBody');
+      const mcards = document.getElementById('invoicesMobileCards');
       tbody.innerHTML = '';
+      mcards.innerHTML = '';
 
       rentals.forEach(r => {
         const v = vehicles.find(x => x.plate === r.plate) || { brand: 'Auto', model: r.plate };
@@ -1414,20 +1711,38 @@
         const total = subtotal + (r.surcharge || 0) + penalty;
 
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-primary">FAC-${String(r.id).padStart(4, '0')}</td>
+          <td class="p-3 font-mono font-bold text-primary dark:text-blue-400">FAC-${String(r.id).padStart(4, '0')}</td>
           <td class="p-3">${r.returnDate || r.startDate}</td>
           <td class="p-3 font-semibold">${c.name}</td>
           <td class="p-3">${v.brand} ${v.model} (${r.plate})</td>
           <td class="p-3">${days} días</td>
-          <td class="p-3 ${moraDays > 0 ? 'text-error font-bold' : 'text-on-surface-variant'}">${moraDays > 0 ? '+' + moraDays + 'd (' + formatCOP(penalty) + ')' : 'Sin mora'}</td>
-          <td class="p-3 font-bold text-on-surface">${formatCOP(total)}</td>
+          <td class="p-3 ${moraDays > 0 ? 'text-error dark:text-red-400 font-bold' : 'text-on-surface-variant dark:text-slate-400'}">${moraDays > 0 ? '+' + moraDays + 'd (' + formatCOP(penalty) + ')' : 'Sin mora'}</td>
+          <td class="p-3 font-bold text-on-surface dark:text-white">${formatCOP(total)}</td>
           <td class="p-3 text-right">
-            <button onclick="viewInvoice(${r.id})" class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary font-semibold text-[11px]">Ver</button>
+            <button onclick="viewInvoice(${r.id})" class="px-2 py-1 rounded bg-surface-container dark:bg-slate-800 hover:bg-surface-container-high dark:hover:bg-slate-700 text-primary dark:text-blue-400 font-semibold text-[11px]">Ver</button>
           </td>
         `;
         tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-primary dark:text-blue-400">Factura FAC-${String(r.id).padStart(4, '0')}</span>
+            <span class="font-bold text-on-surface dark:text-white">${formatCOP(total)}</span>
+          </div>
+          <div class="text-on-surface-variant dark:text-slate-400">
+            <div>Cliente: ${c.name}</div>
+            <div>Auto: ${v.brand} ${v.model} (${r.plate})</div>
+            <div>${days} días ${moraDays > 0 ? '<span class="text-error dark:text-red-400 font-bold ml-1">(+' + moraDays + 'd mora)</span>' : ''}</div>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
+            <button onclick="viewInvoice(${r.id})" class="px-3 py-1.5 rounded-lg bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 font-semibold text-xs">Ver detalle factura</button>
+          </div>
+        `;
+        mcards.appendChild(card);
       });
     }
 
@@ -1437,11 +1752,11 @@
       const v = vehicles.find(x => x.plate === r.plate) || { brand: 'Vehículo', model: r.plate, type: 'Económico' };
       const c = customers.find(x => x.id === r.customerId) || { name: 'Cliente', id: '000', phone: '-' };
 
-      document.getElementById('invNumber').textContent = 'FACTURA N° FAC-' + String(r.id).padStart(4, '0');
+      document.getElementById('invNumber').textContent = 'Factura N° FAC-' + String(r.id).padStart(4, '0');
       document.getElementById('invDate').textContent = 'Fecha: ' + (r.returnDate || new Date().toISOString().split('T')[0]);
 
       document.getElementById('invCustName').textContent = c.name;
-      document.getElementById('invCustId').textContent = 'CC: ' + c.id;
+      document.getElementById('invCustId').textContent = (c.docType || 'CC') + ': ' + c.id;
       document.getElementById('invCustPhone').textContent = 'Tel: ' + c.phone;
 
       document.getElementById('invVehInfo').textContent = `${v.brand} ${v.model} (${r.plate}) - ${v.type}`;
@@ -1459,7 +1774,6 @@
       document.getElementById('invUnitRate').textContent = formatCOP(r.dailyRate);
       document.getElementById('invSubtotalDays').textContent = formatCOP(subtotalDays);
 
-      // Recargo
       const surcharge = r.surcharge || 0;
       const rowSur = document.getElementById('invRowSurcharge');
       if (surcharge > 0) {
@@ -1470,7 +1784,6 @@
         rowSur.classList.add('hidden');
       }
 
-      // Mora
       let moraDays = 0;
       const compDate = r.returnDate ? new Date(r.returnDate) : new Date();
       if (compDate > dDate) {
@@ -1493,12 +1806,174 @@
       document.getElementById('invIva').textContent = formatCOP(iva);
       document.getElementById('invGrandTotal').textContent = formatCOP(grandTotal);
 
+      window.currentInvoiceData = {
+        code: 'FAC-' + String(r.id).padStart(4, '0'),
+        issueDate: r.returnDate || new Date().toISOString().split('T')[0],
+        custName: c.name,
+        custDoc: (c.docType || 'CC') + ': ' + c.id,
+        custPhone: c.phone,
+        vehInfo: `${v.brand} ${v.model} (${r.plate}) - ${v.type}`,
+        period: `${r.startDate} al ${r.dueDate}`,
+        operator: r.operator || 'Carlos Rojas',
+        descDays: `Alquiler de vehículo (${v.brand} ${v.model})`,
+        days,
+        dailyRate: r.dailyRate,
+        subtotalDays,
+        surcharge,
+        moraDays,
+        penalty,
+        iva,
+        grandTotal
+      };
+
       document.getElementById('modalInvoice').classList.remove('hidden');
     }
 
-    // Auto-arranque si hay sesión o directo en login
+    function downloadInvoicePDF() {
+      const inv = window.currentInvoiceData;
+      if (!inv) return;
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('No se pudo cargar el generador PDF; abriendo diálogo de impresión.', 'warning');
+        window.print();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const pageW = 210;
+      const margin = 16;
+      const contentW = pageW - margin * 2;
+
+      // Encabezado corporativo
+      doc.setFillColor(0, 55, 176);
+      doc.rect(0, 0, pageW, 34, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.text('Alquiler de autos', margin, 15);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.text('Sede principal, Neiva, Huila  |  Cra 5 # 10-20  |  PBX (608) 871-2345', margin, 23);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('Factura N° ' + inv.code, pageW - margin, 14, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.text('Fecha: ' + inv.issueDate + '  |  Estado: Pagada', pageW - margin, 22, { align: 'right' });
+
+      // Bloque datos cliente y servicio
+      let y = 44;
+      doc.setFillColor(242, 243, 255);
+      doc.roundedRect(margin, y, contentW, 30, 3, 3, 'F');
+      doc.setTextColor(67, 70, 85);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.text('Datos del cliente', margin + 5, y + 7);
+      doc.text('Detalles del servicio', margin + contentW / 2 + 3, y + 7);
+
+      doc.setTextColor(19, 27, 46);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(inv.custName, margin + 5, y + 14);
+      doc.text(inv.vehInfo, margin + contentW / 2 + 3, y + 14);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(67, 70, 85);
+      doc.text(inv.custDoc, margin + 5, y + 20);
+      doc.text('Tel: ' + inv.custPhone, margin + 5, y + 25.5);
+      doc.text('Periodo: ' + inv.period, margin + contentW / 2 + 3, y + 20);
+      doc.text('Operador: ' + inv.operator, margin + contentW / 2 + 3, y + 25.5);
+
+      // Tabla de conceptos
+      y = 84;
+      doc.setFillColor(234, 237, 255);
+      doc.rect(margin, y, contentW, 9, 'F');
+      doc.setTextColor(19, 27, 46);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.text('Concepto', margin + 3, y + 6);
+      doc.text('Cantidad', margin + 102, y + 6, { align: 'center' });
+      doc.text('Valor unit.', margin + 138, y + 6, { align: 'right' });
+      doc.text('Total', pageW - margin - 3, y + 6, { align: 'right' });
+
+      y += 15;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(inv.descDays, margin + 3, y);
+      doc.text(inv.days + ' día(s)', margin + 102, y, { align: 'center' });
+      doc.text(formatCOP(inv.dailyRate), margin + 138, y, { align: 'right' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(formatCOP(inv.subtotalDays), pageW - margin - 3, y, { align: 'right' });
+
+      if (inv.surcharge > 0) {
+        y += 9;
+        doc.setDrawColor(226, 231, 255);
+        doc.line(margin, y - 5, pageW - margin, y - 5);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Recargo especial vehículo gama alta / lujo', margin + 3, y);
+        doc.text('1 servicio', margin + 102, y, { align: 'center' });
+        doc.text(formatCOP(inv.surcharge), margin + 138, y, { align: 'right' });
+        doc.setFont('helvetica', 'bold');
+        doc.text(formatCOP(inv.surcharge), pageW - margin - 3, y, { align: 'right' });
+      }
+
+      if (inv.moraDays > 0) {
+        y += 9;
+        doc.setDrawColor(226, 231, 255);
+        doc.line(margin, y - 5, pageW - margin, y - 5);
+        doc.setTextColor(186, 26, 26);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Penalización por mora (entrega tardía)', margin + 3, y);
+        doc.text(inv.moraDays + ' día(s)', margin + 102, y, { align: 'center' });
+        doc.text(formatCOP(50000), margin + 138, y, { align: 'right' });
+        doc.setFont('helvetica', 'bold');
+        doc.text(formatCOP(inv.penalty), pageW - margin - 3, y, { align: 'right' });
+      }
+
+      // Totales
+      y += 14;
+      doc.setDrawColor(196, 197, 215);
+      doc.line(margin, y, pageW - margin, y);
+      y += 8;
+      doc.setTextColor(67, 70, 85);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text('Subtotal:', margin + 105, y);
+      doc.setTextColor(19, 27, 46);
+      doc.text(formatCOP(inv.grandTotal), pageW - margin - 3, y, { align: 'right' });
+
+      y += 7;
+      doc.setTextColor(67, 70, 85);
+      doc.text('IVA discriminado (19% ref.):', margin + 105, y);
+      doc.setTextColor(19, 27, 46);
+      doc.text(formatCOP(inv.iva), pageW - margin - 3, y, { align: 'right' });
+
+      y += 10;
+      doc.setFillColor(242, 243, 255);
+      doc.roundedRect(margin + 98, y - 6, contentW - 98, 11, 2, 2, 'F');
+      doc.setTextColor(0, 55, 176);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('Total liquidado:', margin + 102, y + 1.5);
+      doc.text(formatCOP(inv.grandTotal), pageW - margin - 3, y + 1.5, { align: 'right' });
+
+      // Pie de documento
+      doc.setTextColor(116, 118, 134);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text('Factura expedida por computador. Transacción completada con éxito.', pageW / 2, 278, { align: 'center' });
+
+      const fileName = inv.code + '.pdf';
+      doc.save(fileName);
+      showToast('Factura ' + fileName + ' descargada.', 'success');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      // Dejar en pantalla de login para que el evaluador inicie
+      initTheme();
+      restoreSession();
     });
   </script>
 </body>

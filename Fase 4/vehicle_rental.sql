@@ -26,12 +26,17 @@ CREATE TABLE users (
 
 
 CREATE TABLE customers (
-    document_number VARCHAR(15)  PRIMARY KEY,
+    document_number VARCHAR(20)  PRIMARY KEY,
+    doc_type        VARCHAR(15)  NOT NULL DEFAULT 'CC',
     full_name       VARCHAR(100) NOT NULL,
-    phone           VARCHAR(15)  NOT NULL,
+    country         VARCHAR(60)  NOT NULL DEFAULT 'Colombia',
+    phone           VARCHAR(25)  NOT NULL,
+    license_number  VARCHAR(30)  NOT NULL,
+    license_expiry  DATE         NOT NULL,
     address         VARCHAR(150),
-    CONSTRAINT ck_customers_document_numeric CHECK (document_number REGEXP '^[0-9]+$'),
-    CONSTRAINT ck_customers_phone_min        CHECK (CHAR_LENGTH(phone) >= 7)   
+    CONSTRAINT ck_customers_doc_type     CHECK (doc_type IN ('CC', 'CE', 'PASAPORTE', 'DNI')),
+    CONSTRAINT ck_customers_doc_min      CHECK (CHAR_LENGTH(document_number) >= 5),
+    CONSTRAINT ck_customers_phone_min    CHECK (CHAR_LENGTH(phone) >= 7)
 );
 
 
@@ -49,11 +54,13 @@ CREATE TABLE vehicles (
     model            VARCHAR(50)   NOT NULL,
     vehicle_type_id  INT           NOT NULL,
     daily_rate       DECIMAL(10,2) NOT NULL,
+    luxury_surcharge DECIMAL(10,2) NOT NULL DEFAULT 0,
     status           VARCHAR(20)   NOT NULL DEFAULT 'AVAILABLE',
     CONSTRAINT fk_vehicles_company      FOREIGN KEY (company_id)      REFERENCES companies (id),
     CONSTRAINT fk_vehicles_vehicle_type FOREIGN KEY (vehicle_type_id) REFERENCES vehicle_types (id),
     CONSTRAINT ck_vehicles_status   CHECK (status IN ('AVAILABLE', 'RENTED', 'INACTIVE')),
-    CONSTRAINT ck_vehicles_rate_positive CHECK (daily_rate > 0)               -- RF-01, HU-01, HU-03
+    CONSTRAINT ck_vehicles_rate_positive CHECK (daily_rate > 0),               -- RF-01, HU-01, HU-03
+    CONSTRAINT ck_vehicles_surcharge_non_neg CHECK (luxury_surcharge >= 0)
 );
 
 
@@ -126,27 +133,30 @@ LEFT JOIN penalties p ON p.rental_id = r.id;
 
 
 INSERT INTO companies (name, tax_id, address, phone) VALUES
-('Neiva Rent a Car', '900123456-7', 'Cra 5 # 10-20, Neiva', '3201234567');
+('Alquiler de autos', '900123456-7', 'Cra 5 # 10-20, Neiva', '3201234567');
 
 INSERT INTO users (company_id, full_name, username, password_hash, role) VALUES
-(1, 'Laura Méndez', 'lmendez', '$2a$10$examplehash1', 'ADMIN'),
-(1, 'Carlos Rojas', 'crojas',  '$2a$10$examplehash2', 'EMPLOYEE'),
-(1, 'Diana Torres', 'dtorres', '$2a$10$examplehash3', 'CASHIER');
+(1, 'Laura Méndez', 'lmendez', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'ADMIN'),
+(1, 'Carlos Rojas', 'crojas',  'e03d3ec8d5035f8721f5dc64546e59ed790dbcb3b7b598fe57057ccd7b683b00', 'EMPLOYEE'),
+(1, 'Diana Torres', 'dtorres', 'c246650737293ddc18fc357393db78d1ecc9d1fd1af95469115e4a29f983359a', 'CASHIER');
 
 INSERT INTO vehicle_types (name) VALUES
-('ECONOMY'),
-('MID_RANGE'),
-('LUXURY');
+('Económico'),
+('Gama media'),
+('Camioneta / SUV'),
+('Gama alta / Lujo');
 
-INSERT INTO vehicles (plate, company_id, brand, model, vehicle_type_id, daily_rate, status) VALUES
-('ABC123', 1, 'Chevrolet', 'Spark',   1, 90000.00,  'AVAILABLE'),
-('DEF456', 1, 'Mazda',     'CX-30',   2, 150000.00, 'AVAILABLE'),
-('GHI789', 1, 'BMW',       'Serie 4', 3, 350000.00, 'AVAILABLE'),
-('JKL012', 1, 'Renault',   'Logan',   1, 85000.00,  'RENTED');
+INSERT INTO vehicles (plate, company_id, brand, model, vehicle_type_id, daily_rate, luxury_surcharge, status) VALUES
+('ABC123', 1, 'Chevrolet', 'Spark GT',         1, 90000.00,  0.00,      'AVAILABLE'),
+('DEF456', 1, 'Mazda',     'CX-30 Touring',    2, 150000.00, 0.00,      'AVAILABLE'),
+('GHI789', 1, 'BMW',       'Serie 4 Gran Coupé', 4, 350000.00, 100000.00, 'AVAILABLE'),
+('JKL012', 1, 'Renault',   'Logan Zen',        1, 85000.00,  0.00,      'RENTED'),
+('TOY789', 1, 'Toyota',    'Hilux 4x4 Diesel', 3, 280000.00, 0.00,      'AVAILABLE');
 
-INSERT INTO customers (document_number, full_name, phone, address) VALUES
-('1075634521', 'Andrés Felipe Cuellar', '3124567890', 'Cra 5 # 10-20, Neiva'),
-('52741963',   'Marcela Rincón',        '3009876543', 'Calle 8 # 3-14, Neiva');
+INSERT INTO customers (document_number, doc_type, full_name, country, phone, license_number, license_expiry, address) VALUES
+('1075634521', 'CC',        'Andrés Felipe Cuellar', 'Colombia', '+57 3124567890', 'LIC-1075634', DATE_ADD(CURDATE(), INTERVAL 365 DAY), 'Cra 5 # 10-20, Neiva'),
+('52741963',   'CC',        'Marcela Rincón',        'Colombia', '+57 3009876543', 'LIC-527419',  DATE_ADD(CURDATE(), INTERVAL 200 DAY), 'Calle 8 # 3-14, Neiva'),
+('P78945612',  'PASAPORTE', 'Jean-Luc Moreau',       'Francia',  '+34 612345678',  'INT-FR98765', DATE_ADD(CURDATE(), INTERVAL 180 DAY), 'Hotel Plaza Huila, Neiva');
 
 
 INSERT INTO rentals (start_date, due_date, return_date, daily_rate, user_id, vehicle_plate, customer_document) VALUES
@@ -156,7 +166,7 @@ INSERT INTO rentals (start_date, due_date, return_date, daily_rate, user_id, veh
 ('2026-09-05', '2026-09-08', '2026-09-10', 350000.00, 3, 'GHI789', '52741963');
 
 INSERT INTO rentals (start_date, due_date, return_date, daily_rate, user_id, vehicle_plate, customer_document) VALUES
-('2026-09-12', '2026-09-15', NULL, 85000.00, 2, 'JKL012', '1075634521');
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), DATE_SUB(CURDATE(), INTERVAL 2 DAY), NULL, 85000.00, 2, 'JKL012', '1075634521');
 
 INSERT INTO penalties (rental_id, daily_penalty_rate) VALUES (2, 50000.00);
 
