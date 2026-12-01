@@ -101,7 +101,27 @@ Una vez iniciado, abre en tu navegador:
 
 ---
 
-## 5. Matriz de Trazabilidad Técnica (Fase 1 a Fase 6)
+## 5. Arquitectura por Capas y Pruebas
+
+### Decisión técnica del servidor
+Se utiliza `com.sun.net.httpserver.HttpServer` incluido en el JDK de Java 17 para evitar dependencias de frameworks pesados y mantener control explícito sobre transacciones SQL, sesiones `HttpOnly` y serialización JSON.
+
+* **Presentación (`Fase 6-Programa Funcional/index.html`):** SPA operativa en HTML5, Tailwind CSS y JavaScript que consume `/api/*`.
+* **Controlador HTTP (`WebServer.java`):** Enrutamiento REST, autenticación/RBAC y coordinación de transacciones.
+* **Modelo POO (`Vehicle`, `LuxuryVehicle`, `Rental`, `Customer`, `User`):** Reglas de dominio compartidas entre la Fase 3 y la Fase 6 (polimorfismo de tarifas en `LuxuryVehicle`, disponibilidad, cálculo de días de mora y recargos en `Rental`).
+* **Persistencia (`Database.java` + MySQL 8):** Conexión JDBC configurada por variables de entorno (`.env`) y contraseñas cifradas con `PBKDF2WithHmacSHA256`.
+
+### Ejecutar pruebas unitarias del modelo
+```bash
+mkdir -p target/test-classes
+javac -d target/classes -cp ~/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar src/main/java/com/mycompany/alquiler_autosv2/*.java
+javac -d target/test-classes -cp target/classes src/test/java/com/mycompany/alquiler_autosv2/RentalModelTest.java
+java -cp target/classes:target/test-classes com.mycompany.alquiler_autosv2.RentalModelTest
+```
+
+---
+
+## 6. Matriz de Trazabilidad Técnica (Fase 1 a Fase 6)
 
 | Módulo Visual | Historia de Usuario | Requisito Funcional | Tabla BD (Fase 4) | Funcionalidad Implementada |
 | :--- | :---: | :---: | :--- | :--- |
