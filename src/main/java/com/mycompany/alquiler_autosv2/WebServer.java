@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public final class WebServer {
 
     private static final int DEFAULT_PORT = 8080;
-    private static final Path FRONTEND_PATH = Paths.get("Fase 6-Programa Funcional", "index.html");
+    private static final Path FRONTEND_PATH = resolveFrontendPath();
     private static final double DAILY_PENALTY_COP = 50000.0;
     private static final int MAX_LOGIN_ATTEMPTS = 5;
     private static final long LOGIN_WINDOW_MS = 60_000L;
@@ -56,9 +56,28 @@ public final class WebServer {
     private static final Map<String, SessionUser> SESSIONS = new ConcurrentHashMap<>();
     private static final Map<String, LoginAttempt> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
 
+    private static Path resolveFrontendPath() {
+        String customDir = Database.env("FRONTEND_DIR");
+        if (customDir != null) {
+            Path p = Paths.get(customDir, "index.html");
+            if (Files.isRegularFile(p)) {
+                return p;
+            }
+        }
+        Path local = Paths.get("Fase 6-Programa Funcional", "index.html");
+        if (Files.isRegularFile(local)) {
+            return local;
+        }
+        Path parent = Paths.get("..", "Fase 6-Programa Funcional", "index.html");
+        if (Files.isRegularFile(parent)) {
+            return parent;
+        }
+        return local;
+    }
+
     public static void main(String[] args) throws Exception {
         int port = DEFAULT_PORT;
-        String envPort = System.getenv("PORT");
+        String envPort = Database.env("PORT");
         if (envPort != null && !envPort.isBlank()) {
             port = Integer.parseInt(envPort.trim());
         }
@@ -132,17 +151,24 @@ public final class WebServer {
             return;
         }
 
-        String hash = Database.sha256(password);
-        String sql = "SELECT id, full_name, username, role FROM users WHERE LOWER(username) = LOWER(?) AND password_hash = ?";
+        String sql = "SELECT id, full_name, username, role, password_hash FROM users WHERE LOWER(username) = LOWER(?)";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
-            ps.setString(2, hash);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
+                if (rs.next() && Database.verifyPassword(password, rs.getString("password_hash"))) {
+                    int userId = rs.getInt("id");
+                    String storedHash = rs.getString("password_hash");
+                    if (Database.needsRehash(storedHash)) {
+                        try (PreparedStatement up = conn.prepareStatement("UPDATE users SET password_hash = ? WHERE id = ?")) {
+                            up.setString(1, Database.hashPassword(password));
+                            up.setInt(2, userId);
+                            up.executeUpdate();
+                        }
+                    }
                     clearLoginAttempts(clientIp);
                     SessionUser user = new SessionUser(
-                        rs.getInt("id"),
+                        userId,
                         rs.getString("username"),
                         rs.getString("full_name"),
                         rs.getString("role")

@@ -136,9 +136,9 @@ INSERT INTO companies (name, tax_id, address, phone) VALUES
 ('Alquiler de autos', '900123456-7', 'Cra 5 # 10-20, Neiva', '3201234567');
 
 INSERT INTO users (company_id, full_name, username, password_hash, role) VALUES
-(1, 'Laura Méndez', 'lmendez', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'ADMIN'),
-(1, 'Carlos Rojas', 'crojas',  'e03d3ec8d5035f8721f5dc64546e59ed790dbcb3b7b598fe57057ccd7b683b00', 'EMPLOYEE'),
-(1, 'Diana Torres', 'dtorres', 'c246650737293ddc18fc357393db78d1ecc9d1fd1af95469115e4a29f983359a', 'CASHIER');
+(1, 'Laura Méndez', 'lmendez', 'pbkdf2$100000$Cw4+fO3NHkO0xU5rJKm0Jg==$md41FIGiuSJsDYztDvtxaOe9/k5ww8Ur9EO+SFyEHRs=', 'ADMIN'),
+(1, 'Carlos Rojas', 'crojas',  'pbkdf2$100000$t4Qtc1TJLim3Uu3eI5tUJg==$/MSNfj5N9mFwRRgI+IfXXdGI8RXLIQ8QC4M9Px74ih8=', 'EMPLOYEE'),
+(1, 'Diana Torres', 'dtorres', 'pbkdf2$100000$n9K8KPr2ooo1+GHoeX5DIQ==$WqWPM9eBUyMu8s0hatewes/vK3cGIWUh39Qv4+fzN3o=', 'CASHIER');
 
 INSERT INTO vehicle_types (name) VALUES
 ('Económico'),
