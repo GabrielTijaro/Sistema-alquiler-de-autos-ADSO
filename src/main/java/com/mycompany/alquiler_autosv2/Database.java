@@ -7,10 +7,6 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * Proveedor de conexiones JDBC hacia MySQL 8.0 (Docker puerto 3307)
- * y utilidades criptográficas estándar para autenticación.
- */
 public final class Database {
 
     private static final String DEFAULT_URL =

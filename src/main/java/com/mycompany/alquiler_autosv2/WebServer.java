@@ -27,16 +27,34 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Servidor HTTP integrado (Java 17) que sirve la aplicación web de Fase 6
- * y expone la API REST conectada a MySQL mediante JDBC.
- */
 public final class WebServer {
 
     private static final int DEFAULT_PORT = 8080;
     private static final Path FRONTEND_PATH = Paths.get("Fase 6-Programa Funcional", "index.html");
     private static final double DAILY_PENALTY_COP = 50000.0;
-    private static final Map<String, String> SESSIONS = new ConcurrentHashMap<>();
+    private static final int MAX_LOGIN_ATTEMPTS = 5;
+    private static final long LOGIN_WINDOW_MS = 60_000L;
+
+    private record SessionUser(int id, String username, String name, String role) {
+        String toJson() {
+            return String.format(
+                "{\"id\":%d,\"username\":%s,\"name\":%s,\"role\":%s}",
+                id, q(username), q(name), q(role)
+            );
+        }
+    }
+
+    private static final class LoginAttempt {
+        int count;
+        long windowStart;
+        LoginAttempt(int count, long windowStart) {
+            this.count = count;
+            this.windowStart = windowStart;
+        }
+    }
+
+    private static final Map<String, SessionUser> SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<String, LoginAttempt> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
 
     public static void main(String[] args) throws Exception {
         int port = DEFAULT_PORT;
@@ -45,7 +63,6 @@ public final class WebServer {
             port = Integer.parseInt(envPort.trim());
         }
 
-        // Verifica conexión inicial con MySQL antes de abrir el puerto
         try (Connection conn = Database.getConnection()) {
             System.out.println("[OK] Conexión verificada con MySQL (vehicle_rental).");
         }
@@ -100,6 +117,12 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        String clientIp = getClientIp(ex);
+        if (isRateLimited(clientIp)) {
+            sendJson(ex, 429, "{\"ok\":false,\"error\":\"Demasiados intentos fallidos. Espere 60 segundos antes de reintentar.\"}");
+            return;
+        }
+
         Map<String, String> body = parseFlatJson(readBody(ex));
         String username = body.getOrDefault("username", "").trim();
         String password = body.getOrDefault("password", "").trim();
@@ -117,19 +140,20 @@ public final class WebServer {
             ps.setString(2, hash);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    String userJson = String.format(
-                        "{\"id\":%d,\"username\":%s,\"name\":%s,\"role\":%s}",
+                    clearLoginAttempts(clientIp);
+                    SessionUser user = new SessionUser(
                         rs.getInt("id"),
-                        q(rs.getString("username")),
-                        q(rs.getString("full_name")),
-                        q(rs.getString("role"))
+                        rs.getString("username"),
+                        rs.getString("full_name"),
+                        rs.getString("role")
                     );
                     String sid = UUID.randomUUID().toString();
-                    SESSIONS.put(sid, userJson);
+                    SESSIONS.put(sid, user);
                     ex.getResponseHeaders().add("Set-Cookie", "SID=" + sid + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400");
-                    sendJson(ex, 200, "{\"ok\":true,\"user\":" + userJson + "}");
+                    sendJson(ex, 200, "{\"ok\":true,\"user\":" + user.toJson() + "}");
                 } else {
-                    sendJson(ex, 401, "{\"ok\":false,\"error\":\"Credenciales incorrectas\"}");
+                    recordFailedLogin(clientIp);
+                    sendJson(ex, 401, "{\"ok\":false,\"error\":\"Error de autenticación: Usuario o contraseña incorrectos.\"}");
                 }
             }
         } catch (SQLException e) {
@@ -143,12 +167,68 @@ public final class WebServer {
             return;
         }
         String sid = extractCookie(ex, "SID");
-        String userJson = sid != null ? SESSIONS.get(sid) : null;
-        if (userJson == null) {
+        SessionUser user = sid != null ? SESSIONS.get(sid) : null;
+        if (user == null) {
             sendJson(ex, 401, "{\"ok\":false,\"error\":\"Sesión no activa\"}");
             return;
         }
-        sendJson(ex, 200, "{\"ok\":true,\"user\":" + userJson + "}");
+        sendJson(ex, 200, "{\"ok\":true,\"user\":" + user.toJson() + "}");
+    }
+
+    private static SessionUser requireRole(HttpExchange ex, String... allowedRoles) throws IOException {
+        String sid = extractCookie(ex, "SID");
+        SessionUser user = sid != null ? SESSIONS.get(sid) : null;
+        if (user == null) {
+            sendJson(ex, 401, "{\"error\":\"Sesión requerida. Inicie sesión primero.\"}");
+            return null;
+        }
+        if (allowedRoles.length > 0) {
+            boolean permitted = false;
+            for (String r : allowedRoles) {
+                if (r.equalsIgnoreCase(user.role())) {
+                    permitted = true;
+                    break;
+                }
+            }
+            if (!permitted) {
+                sendJson(ex, 403, "{\"error\":\"Acceso denegado: su rol (" + user.role() + ") no tiene permiso para esta acción.\"}");
+                return null;
+            }
+        }
+        return user;
+    }
+
+    private static String getClientIp(HttpExchange ex) {
+        if (ex.getRemoteAddress() != null && ex.getRemoteAddress().getAddress() != null) {
+            return ex.getRemoteAddress().getAddress().getHostAddress();
+        }
+        return "unknown";
+    }
+
+    private static boolean isRateLimited(String ip) {
+        LoginAttempt attempt = LOGIN_ATTEMPTS.get(ip);
+        if (attempt == null) return false;
+        long now = System.currentTimeMillis();
+        if (now - attempt.windowStart > LOGIN_WINDOW_MS) {
+            LOGIN_ATTEMPTS.remove(ip);
+            return false;
+        }
+        return attempt.count >= MAX_LOGIN_ATTEMPTS;
+    }
+
+    private static void recordFailedLogin(String ip) {
+        long now = System.currentTimeMillis();
+        LOGIN_ATTEMPTS.compute(ip, (k, existing) -> {
+            if (existing == null || now - existing.windowStart > LOGIN_WINDOW_MS) {
+                return new LoginAttempt(1, now);
+            }
+            existing.count++;
+            return existing;
+        });
+    }
+
+    private static void clearLoginAttempts(String ip) {
+        LOGIN_ATTEMPTS.remove(ip);
     }
 
     private static void handleLogout(HttpExchange ex) throws IOException {
@@ -181,6 +261,7 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        if (requireRole(ex) == null) return;
         try (Connection conn = Database.getConnection()) {
             StringBuilder sb = new StringBuilder();
             sb.append("{\"vehicles\":").append(fetchVehiclesJson(conn));
@@ -196,6 +277,7 @@ public final class WebServer {
     private static void handleVehicles(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod().toUpperCase();
         if ("GET".equals(method)) {
+            if (requireRole(ex) == null) return;
             try (Connection conn = Database.getConnection()) {
                 sendJson(ex, 200, fetchVehiclesJson(conn));
             } catch (SQLException e) {
@@ -207,6 +289,7 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        if (requireRole(ex, "ADMIN") == null) return;
 
         Map<String, String> body = parseFlatJson(readBody(ex));
         String plate = body.getOrDefault("plate", "").trim().toUpperCase();
@@ -248,6 +331,7 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        if (requireRole(ex, "ADMIN") == null) return;
         Map<String, String> body = parseFlatJson(readBody(ex));
         String plate = body.getOrDefault("plate", "").trim().toUpperCase();
         String status = body.getOrDefault("status", "").trim().toUpperCase();
@@ -276,6 +360,7 @@ public final class WebServer {
     private static void handleCustomers(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod().toUpperCase();
         if ("GET".equals(method)) {
+            if (requireRole(ex) == null) return;
             try (Connection conn = Database.getConnection()) {
                 sendJson(ex, 200, fetchCustomersJson(conn));
             } catch (SQLException e) {
@@ -287,6 +372,7 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        if (requireRole(ex, "ADMIN", "EMPLOYEE") == null) return;
 
         Map<String, String> body = parseFlatJson(readBody(ex));
         String docType = body.getOrDefault("docType", "CC").trim().toUpperCase();
@@ -332,6 +418,7 @@ public final class WebServer {
     private static void handleRentals(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod().toUpperCase();
         if ("GET".equals(method)) {
+            if (requireRole(ex) == null) return;
             try (Connection conn = Database.getConnection()) {
                 sendJson(ex, 200, fetchRentalsJson(conn));
             } catch (SQLException e) {
@@ -343,13 +430,15 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        SessionUser operator = requireRole(ex, "ADMIN", "EMPLOYEE");
+        if (operator == null) return;
 
         Map<String, String> body = parseFlatJson(readBody(ex));
         String plate = body.getOrDefault("plate", "").trim().toUpperCase();
         String customerId = body.getOrDefault("customerId", "").trim();
         String startStr = body.getOrDefault("startDate", "").trim();
         String dueStr = body.getOrDefault("dueDate", "").trim();
-        int userId = (int) parseDouble(body.get("userId"), 1);
+        int userId = operator.id();
 
         if (plate.isEmpty() || customerId.isEmpty() || startStr.isEmpty() || dueStr.isEmpty()) {
             sendJson(ex, 400, "{\"error\":\"Datos incompletos para emitir contrato\"}");
@@ -367,7 +456,6 @@ public final class WebServer {
         try (Connection conn = Database.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                // 1. Verificar licencia vigente hasta la fecha pactada
                 try (PreparedStatement psC = conn.prepareStatement("SELECT license_expiry FROM customers WHERE document_number = ?")) {
                     psC.setString(1, customerId);
                     try (ResultSet rsC = psC.executeQuery()) {
@@ -385,7 +473,6 @@ public final class WebServer {
                     }
                 }
 
-                // 2. Verificar vehículo disponible y bloquear fila
                 double dailyRate;
                 try (PreparedStatement psV = conn.prepareStatement("SELECT daily_rate, status FROM vehicles WHERE plate = ? FOR UPDATE")) {
                     psV.setString(1, plate);
@@ -404,7 +491,6 @@ public final class WebServer {
                     }
                 }
 
-                // 3. Insertar contrato
                 int newId;
                 String insertSql = "INSERT INTO rentals (start_date, due_date, return_date, daily_rate, user_id, vehicle_plate, customer_document) VALUES (?, ?, NULL, ?, ?, ?, ?)";
                 try (PreparedStatement psR = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -421,7 +507,6 @@ public final class WebServer {
                     }
                 }
 
-                // 4. Actualizar estado del vehículo
                 try (PreparedStatement psU = conn.prepareStatement("UPDATE vehicles SET status = 'RENTED' WHERE plate = ?")) {
                     psU.setString(1, plate);
                     psU.executeUpdate();
@@ -443,6 +528,7 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        if (requireRole(ex, "ADMIN", "EMPLOYEE") == null) return;
         Map<String, String> body = parseFlatJson(readBody(ex));
         int rentalId = (int) parseDouble(body.get("rentalId"), 0);
         int extraDays = (int) parseDouble(body.get("days"), 0);
@@ -487,6 +573,7 @@ public final class WebServer {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
+        if (requireRole(ex, "ADMIN", "EMPLOYEE", "CASHIER") == null) return;
         Map<String, String> body = parseFlatJson(readBody(ex));
         int rentalId = (int) parseDouble(body.get("rentalId"), 0);
         String returnStr = body.getOrDefault("returnDate", LocalDate.now().toString()).trim();

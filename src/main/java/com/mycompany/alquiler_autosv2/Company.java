@@ -41,22 +41,18 @@ public class Company {
         vehicles.add(v4);
         vehicles.add(v5);
 
-        // Alquiler histórico completado (sin mora)
         Rental r1 = new Rental(nextRentalId++, v1, customers.get(0),
                 LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 4), "Carlos Rojas");
         r1.registerReturn(LocalDate.of(2026, 9, 4));
         rentals.add(r1);
 
-        // Alquiler con mora de 2 días ya liquidado
         Rental r2 = new Rental(nextRentalId++, v3, customers.get(1),
                 LocalDate.of(2026, 9, 5), LocalDate.of(2026, 9, 8), "Diana Torres");
         r2.registerReturn(LocalDate.of(2026, 9, 10)); // 2 días de retraso
         rentals.add(r2);
 
-        // Alquiler activo en mora para demostración en vivo (placa JKL012)
         Rental r3 = new Rental(nextRentalId++, v4, customers.get(0),
                 LocalDate.now().minusDays(5), LocalDate.now().minusDays(2), "Carlos Rojas");
-        // Actualmente activo con 2 días de retraso
         rentals.add(r3);
     }
 
@@ -69,7 +65,6 @@ public class Company {
         return null;
     }
 
-    // VEHICULOS
     public void addVehicle(Vehicle v) { vehicles.add(v); }
 
     public Vehicle findVehicle(String plate) {
@@ -118,7 +113,6 @@ public class Company {
 
     public ArrayList<Vehicle> getVehicles() { return vehicles; }
 
-    // CLIENTES
     public void addCustomer(Customer c) { customers.add(c); }
 
     public Customer findCustomer(String id) {
@@ -149,7 +143,6 @@ public class Company {
 
     public ArrayList<Customer> getCustomers() { return customers; }
 
-    // ALQUILERES
     public Rental rentVehicle(String plate, String customerId, LocalDate start, LocalDate due, String operatorName) {
         Vehicle v = findVehicle(plate);
         Customer c = findCustomer(customerId);

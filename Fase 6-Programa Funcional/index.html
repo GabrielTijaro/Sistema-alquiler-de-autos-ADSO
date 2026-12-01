@@ -272,21 +272,21 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-            <button onclick="openNewRentalModal()" class="p-4 rounded-xl bg-primary text-on-primary flex items-center gap-3 hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all shadow-sm">
+            <button id="btnQuickNewRental" onclick="openNewRentalModal()" class="p-4 rounded-xl bg-primary text-on-primary flex items-center gap-3 hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all shadow-sm">
               <span class="material-symbols-outlined text-2xl shrink-0">add_circle</span>
               <div class="text-left">
                 <span class="block font-bold text-sm">Nuevo alquiler</span>
                 <span class="block text-xs text-on-primary/85">Emitir contrato</span>
               </div>
             </button>
-            <button onclick="openNewVehicleModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
+            <button id="btnQuickNewVehicle" onclick="openNewVehicleModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
               <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400 shrink-0">directions_car</span>
               <div class="text-left">
                 <span class="block font-bold text-sm">Registrar vehículo</span>
                 <span class="block text-xs text-on-surface-variant dark:text-slate-400">Añadir a la flota</span>
               </div>
             </button>
-            <button onclick="openNewCustomerModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
+            <button id="btnQuickNewCustomer" onclick="openNewCustomerModal()" class="p-4 rounded-xl bg-surface dark:bg-slate-900 border border-outline-variant/40 dark:border-slate-800 text-on-surface dark:text-white hover:bg-surface-container dark:hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 flex items-center gap-3 transition-all shadow-sm">
               <span class="material-symbols-outlined text-2xl text-primary dark:text-blue-400 shrink-0">person_add</span>
               <div class="text-left">
                 <span class="block font-bold text-sm">Nuevo cliente</span>
@@ -329,7 +329,7 @@
               <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Gestión de flota vehicular</h3>
               <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Inventario, tarifas COP y disponibilidad de flota</p>
             </div>
-            <button onclick="openNewVehicleModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button id="btnFleetNewVehicle" onclick="openNewVehicleModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">add</span>
               <span>Registrar vehículo</span>
             </button>
@@ -380,7 +380,7 @@
               <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Base de arrendatarios y clientes</h3>
               <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Registro y consulta de clientes nacionales y extranjeros</p>
             </div>
-            <button onclick="openNewCustomerModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button id="btnCustomersNewCustomer" onclick="openNewCustomerModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">person_add</span>
               <span>Nuevo cliente</span>
             </button>
@@ -422,7 +422,7 @@
               <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Contratos de alquiler y control de mora</h3>
               <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Control de salidas, extensiones de plazo y liquidación de mora</p>
             </div>
-            <button onclick="openNewRentalModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
+            <button id="btnRentalsNewRental" onclick="openNewRentalModal()" class="px-4 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-on-primary text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all self-start sm:self-auto">
               <span class="material-symbols-outlined text-lg">add_circle</span>
               <span>Crear nuevo contrato</span>
             </button>
@@ -953,6 +953,17 @@
       }
     }
 
+    function applyRolePermissions(role) {
+      const isAdmin = role === 'ADMIN';
+      const canManageOps = role === 'ADMIN' || role === 'EMPLOYEE';
+      ['btnQuickNewVehicle', 'btnFleetNewVehicle'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !isAdmin);
+      });
+      ['btnQuickNewCustomer', 'btnCustomersNewCustomer', 'btnQuickNewRental', 'btnRentalsNewRental'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !canManageOps);
+      });
+    }
+
     async function enterApp(user) {
       currentUser = user;
       document.getElementById('loginError').classList.add('hidden');
@@ -963,6 +974,7 @@
       document.getElementById('userNameBadge').textContent = currentUser.name;
       document.getElementById('userRoleBadge').textContent = roleLabels[currentUser.role] || currentUser.role;
       document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+      applyRolePermissions(currentUser.role);
 
       const savedTab = sessionStorage.getItem('nrc_active_tab');
       if (savedTab && ['dashboard', 'fleet', 'customers', 'rentals', 'invoices'].includes(savedTab)) {
@@ -995,7 +1007,6 @@
           return;
         }
       } catch (_) {
-        // Sin sesión activa en el servidor
       }
       document.getElementById('loginView').classList.remove('hidden');
     }
@@ -1181,8 +1192,11 @@
           pill = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error dark:bg-red-950 dark:text-red-400">Inactivo (Baja)</span>';
         }
 
+        const isAdmin = currentUser && currentUser.role === 'ADMIN';
         let actionBtns = '';
-        if (v.status === 'AVAILABLE') {
+        if (!isAdmin) {
+          actionBtns = `<span class="text-[11px] text-on-surface-variant dark:text-slate-400">Solo lectura</span>`;
+        } else if (v.status === 'AVAILABLE') {
           actionBtns = `
             <button onclick="promptDeactivate('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error dark:text-red-400 hover:bg-error-container dark:hover:bg-red-950 transition-colors" title="Dar de baja este auto">Dar de baja</button>
           `;
@@ -1419,10 +1433,11 @@
             statusBadge = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-fixed text-primary dark:bg-blue-950 dark:text-blue-300">Activo</span>';
           }
 
+          const canExtend = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'EMPLOYEE');
           actionBtn = `
             <div class="flex justify-end gap-1.5">
               <button onclick="promptReturn(${r.id})" class="px-2 py-1 rounded bg-primary text-white font-semibold text-[11px] hover:bg-primary-container">Recibir / Retorno</button>
-              <button onclick="extendRentalDays(${r.id})" class="px-2 py-1 rounded border border-outline-variant dark:border-slate-700 hover:bg-surface-container dark:hover:bg-slate-800 font-semibold text-[11px]" title="Extender plazo de entrega">+ Días</button>
+              ${canExtend ? `<button onclick="extendRentalDays(${r.id})" class="px-2 py-1 rounded border border-outline-variant dark:border-slate-700 hover:bg-surface-container dark:hover:bg-slate-800 font-semibold text-[11px]" title="Extender plazo de entrega">+ Días</button>` : ''}
             </div>
           `;
         }
@@ -1845,7 +1860,6 @@
       const margin = 16;
       const contentW = pageW - margin * 2;
 
-      // Encabezado corporativo
       doc.setFillColor(0, 55, 176);
       doc.rect(0, 0, pageW, 34, 'F');
       doc.setTextColor(255, 255, 255);
@@ -1863,7 +1877,6 @@
       doc.setFontSize(9.5);
       doc.text('Fecha: ' + inv.issueDate + '  |  Estado: Pagada', pageW - margin, 22, { align: 'right' });
 
-      // Bloque datos cliente y servicio
       let y = 44;
       doc.setFillColor(242, 243, 255);
       doc.roundedRect(margin, y, contentW, 30, 3, 3, 'F');
@@ -1887,7 +1900,6 @@
       doc.text('Periodo: ' + inv.period, margin + contentW / 2 + 3, y + 20);
       doc.text('Operador: ' + inv.operator, margin + contentW / 2 + 3, y + 25.5);
 
-      // Tabla de conceptos
       y = 84;
       doc.setFillColor(234, 237, 255);
       doc.rect(margin, y, contentW, 9, 'F');
@@ -1933,7 +1945,6 @@
         doc.text(formatCOP(inv.penalty), pageW - margin - 3, y, { align: 'right' });
       }
 
-      // Totales
       y += 14;
       doc.setDrawColor(196, 197, 215);
       doc.line(margin, y, pageW - margin, y);
@@ -1960,7 +1971,6 @@
       doc.text('Total liquidado:', margin + 102, y + 1.5);
       doc.text(formatCOP(inv.grandTotal), pageW - margin - 3, y + 1.5, { align: 'right' });
 
-      // Pie de documento
       doc.setTextColor(116, 118, 134);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);

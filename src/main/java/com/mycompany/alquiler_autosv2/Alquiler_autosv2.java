@@ -55,7 +55,6 @@ public class Alquiler_autosv2 {
         }
     }
 
-    // MENÚ PRINCIPAL DINÁMICO SEGÚN ROL (RBAC)
     static void mainRoleMenu() {
         System.out.println("\n=============================================================");
         System.out.println("  NEIVA RENT A CAR | Sesion activa: " + currentUser.getFullName() + " (" + currentUser.getRole() + ")");
@@ -72,7 +71,6 @@ public class Alquiler_autosv2 {
         }
     }
 
-    // MENÚ ADMINISTRADOR
     static void adminMenu() {
         System.out.println("1. Gestion de Flota (Vehiculos, Bajas HU-03)");
         System.out.println("2. Gestion de Clientes");
@@ -96,7 +94,6 @@ public class Alquiler_autosv2 {
         }
     }
 
-    // MENÚ ASESOR / EMPLEADO
     static void employeeMenu() {
         System.out.println("1. Consultar Flota Disponible");
         System.out.println("2. Gestion de Clientes (Registrar / Actualizar)");
@@ -118,7 +115,6 @@ public class Alquiler_autosv2 {
         }
     }
 
-    // MENÚ CAJERO
     static void cashierMenu() {
         System.out.println("1. Registrar Devolucion de Vehiculo (Verificar Mora)");
         System.out.println("2. Generar Factura Final de Liquidacion (HU-10)");
@@ -504,7 +500,6 @@ public class Alquiler_autosv2 {
         System.out.println("\n[Liquidacion y Facturacion - HU-10]");
         System.out.print("Placa del vehiculo a facturar: "); String plate = sc.nextLine().trim().toUpperCase();
 
-        // Buscar el alquiler más reciente de esa placa
         Rental target = null;
         for (int i = company.getRentals().size() - 1; i >= 0; i--) {
             Rental r = company.getRentals().get(i);
@@ -569,7 +564,6 @@ public class Alquiler_autosv2 {
         System.out.println("Resolucion DIAN habilitada | Transaccion completada con exito\n");
     }
 
-    // 6. REPORTES GENERALES
     static void reportsMenu() {
         System.out.println("\n=== REPORTE GENERAL CONSOLIDADO - NEIVA RENT A CAR ===");
         System.out.println("\n1. Flota de Vehiculos (" + company.getVehicles().size() + " registros):");
