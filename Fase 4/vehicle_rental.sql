@@ -177,7 +177,9 @@ INSERT INTO vehicles (plate, company_id, brand, model, vehicle_type_id, daily_ra
 ('REN630', 1, 'Renault',       'Duster Oroch 4x4',    3, 220000.00, 0.00,      '/img/ren630.jpg', 'AVAILABLE'),
 ('FOR715', 1, 'Ford',          'Explorer XLT',        3, 310000.00, 0.00,      '/img/for715.jpg', 'AVAILABLE'),
 ('GHI789', 1, 'BMW',           'Serie 4 Gran Coupé',  4, 350000.00, 100000.00, '/img/ghi789.jpg', 'AVAILABLE'),
-('MER890', 1, 'Mercedes-Benz', 'Clase C 200',         4, 380000.00, 100000.00, '/img/mer890.jpg', 'AVAILABLE');
+('MER890', 1, 'Mercedes-Benz', 'Clase C 200',         4, 380000.00, 100000.00, '/img/mer890.jpg', 'AVAILABLE'),
+('RNG925', 1, 'Range Rover',   'Evoque R-Dynamic',    4, 420000.00, 120000.00, '/img/rng925.jpg', 'AVAILABLE'),
+('POR940', 1, 'Porsche',       'Panamera 4 E-Hybrid', 4, 480000.00, 150000.00, '/img/por940.jpg', 'AVAILABLE');
 
 INSERT INTO customers (document_number, doc_type, full_name, country, phone, license_number, license_expiry, address) VALUES
 ('1075634521', 'CC',        'Andrés Felipe Cuellar', 'Colombia', '+57 3124567890', 'LIC-1075634', DATE_ADD(CURDATE(), INTERVAL 365 DAY), 'Cra 5 # 10-20, Neiva'),

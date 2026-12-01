@@ -67,17 +67,17 @@
     }
   </style>
 </head>
-<body class="bg-background text-on-surface dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-primary-fixed selection:text-primary transition-colors duration-200 min-h-screen flex flex-col">
+<body id="pageBody" class="bg-background text-on-surface dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-primary-fixed selection:text-primary transition-colors duration-300 min-h-screen flex flex-col">
 
-  <header class="sticky top-0 z-30 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-outline-variant/40 dark:border-slate-800">
+  <header id="topHeader" class="sticky top-0 z-30 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-outline-variant/40 dark:border-slate-800 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <a href="/" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
-        <div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0">
+        <div id="brandIconBox" class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0 transition-colors duration-300">
           <span class="material-symbols-outlined text-xl">directions_car</span>
         </div>
         <div>
-          <span class="block font-bold text-base text-on-surface dark:text-white leading-tight">Alquiler de autos</span>
-          <span class="block text-xs text-on-surface-variant dark:text-slate-400">Sede Neiva, Huila</span>
+          <span class="block font-bold text-base leading-tight">Alquiler de autos</span>
+          <span id="brandSub" class="block text-xs text-on-surface-variant dark:text-slate-400">Sede Neiva, Huila</span>
         </div>
       </a>
 
@@ -85,56 +85,56 @@
         <button onclick="toggleDarkMode()" id="darkModeToggleBtn" aria-label="Cambiar tema claro u oscuro" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors">
           <span id="themeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
         </button>
-        <a href="/panel" class="px-3 py-2 rounded-lg border border-outline-variant/60 dark:border-slate-700 text-xs sm:text-[13px] font-semibold text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-base text-primary dark:text-blue-400">badge</span>
+        <a href="/panel" class="px-3 py-2 rounded-lg border border-outline-variant/60 dark:border-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors flex items-center gap-1.5">
+          <span id="staffBadgeIcon" class="material-symbols-outlined text-base text-primary dark:text-blue-400">badge</span>
           <span>Acceso personal</span>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
 
-    <section class="bg-surface dark:bg-slate-900 rounded-2xl border border-outline-variant/40 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+    <section class="border-b border-outline-variant/40 dark:border-slate-800 pb-6 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div class="space-y-1 max-w-2xl">
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface dark:text-white">Encuentra el vehículo ideal para tu viaje</h1>
-          <p class="text-sm text-on-surface-variant dark:text-slate-400">Consulta nuestra flota disponible en tiempo real, calcula el valor según tus fechas y solicita tu reserva sin intermediarios.</p>
+        <div class="space-y-1.5 max-w-2xl">
+          <span id="heroTag" class="inline-block text-xs font-semibold text-primary dark:text-blue-400">Flota operativa en Neiva</span>
+          <h1 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Movilidad sin fricciones en el Huila</h1>
+          <p id="heroDesc" class="text-sm text-on-surface-variant dark:text-slate-400">Disponibilidad real en sede, tarifas claras en COP y solicitud de reserva directa sin intermediarios.</p>
         </div>
-        <div class="text-xs text-on-surface-variant dark:text-slate-400 tabular-nums shrink-0">
-          <span id="fleetCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-800 font-semibold text-primary dark:text-blue-400">Cargando flota...</span>
-        </div>
+        <span id="fleetCountBadge" class="text-xs font-semibold text-on-surface-variant dark:text-slate-400 tabular-nums shrink-0">Cargando flota...</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-outline-variant/30 dark:border-slate-800">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         <div>
-          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Fecha de recogida</label>
-          <input type="date" id="filterStartDate" onchange="syncCatalogDates()" class="w-full px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+          <label class="block text-xs font-semibold mb-1">Fecha de recogida</label>
+          <input type="date" id="filterStartDate" onchange="syncCatalogDates()" class="w-full px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Fecha de devolución</label>
-          <input type="date" id="filterDueDate" onchange="renderCatalog()" class="w-full px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+          <label class="block text-xs font-semibold mb-1">Fecha de devolución</label>
+          <input type="date" id="filterDueDate" onchange="renderCatalog()" class="w-full px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Buscar vehículo</label>
+          <label class="block text-xs font-semibold mb-1">Buscar vehículo</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
-            <input type="text" id="catalogSearch" oninput="renderCatalog()" placeholder="Busca por marca, modelo o gama (ej. Mazda, Hilux, SUV)" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+            <input type="text" id="catalogSearch" oninput="renderCatalog()" placeholder="Busca por marca, modelo o gama (ej. Mazda, Hilux, BMW)" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2" id="categoryPills">
-        <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary transition-colors">Todos</button>
-        <button onclick="setCategory('Económico')" data-cat="Económico" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Económico</button>
-        <button onclick="setCategory('Gama media')" data-cat="Gama media" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Gama media</button>
-        <button onclick="setCategory('Camioneta / SUV')" data-cat="Camioneta / SUV" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Camioneta / SUV</button>
-        <button onclick="setCategory('Gama alta / Lujo')" data-cat="Gama alta / Lujo" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Gama alta / Lujo</button>
+      <div class="flex flex-wrap items-center gap-2 pt-1" id="categoryPills">
+        <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Todos</button>
+        <button onclick="setCategory('Económico')" data-cat="Económico" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Económico</button>
+        <button onclick="setCategory('Gama media')" data-cat="Gama media" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Gama media</button>
+        <button onclick="setCategory('Camioneta / SUV')" data-cat="Camioneta / SUV" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Camioneta / SUV</button>
+        <button onclick="setCategory('Gama alta / Lujo')" data-cat="Gama alta / Lujo" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Gama alta / Lujo</button>
       </div>
     </section>
 
-    <section id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-    </section>
+    <section id="editorialList" class="divide-y divide-outline-variant/40 dark:divide-slate-800"></section>
+
+    <section id="luxuryShowcase" class="hidden space-y-5"></section>
 
   </main>
 
@@ -143,11 +143,11 @@
   </footer>
 
   <div id="modalReserve" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+    <div id="modalReserveCard" class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
       <div class="flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800 pb-3">
         <h2 class="font-bold text-base text-on-surface dark:text-white flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary dark:text-blue-400">event_available</span>
-          Solicitar reserva de vehículo
+          <span id="resHeaderIcon" class="material-symbols-outlined text-primary dark:text-blue-400">event_available</span>
+          <span id="resModalTitle">Solicitar reserva de vehículo</span>
         </h2>
         <button onclick="closeReserveModal()" aria-label="Cerrar ventana" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
@@ -155,7 +155,7 @@
       </div>
 
       <div id="reserveFormView" class="space-y-4">
-        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 dark:border-slate-700">
+        <div id="resVehicleCard" class="flex items-center gap-3.5 p-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 dark:border-slate-700">
           <img id="resVehicleImg" src="" alt="" class="w-24 h-16 object-cover rounded-lg bg-slate-200 dark:bg-slate-800 shrink-0"/>
           <div class="min-w-0 flex-1">
             <span id="resVehicleType" class="text-[11px] font-semibold text-primary dark:text-blue-400 block">Gama</span>
@@ -204,7 +204,7 @@
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 dark:border-slate-700 space-y-1 tabular-nums">
+          <div id="resSummaryBox" class="p-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 dark:border-slate-700 space-y-1 tabular-nums">
             <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
               <span>Días estimados:</span>
               <span id="resDays" class="font-bold text-on-surface dark:text-white">3 día(s)</span>
@@ -213,7 +213,7 @@
               <span>Recargo gama alta:</span>
               <span id="resSurchargeVal" class="font-bold text-on-surface dark:text-white">$ 0 COP</span>
             </div>
-            <div class="flex justify-between border-t border-outline-variant/30 dark:border-slate-700 pt-1.5 text-sm font-bold text-primary dark:text-blue-400">
+            <div id="resTotalRow" class="flex justify-between border-t border-outline-variant/30 dark:border-slate-700 pt-1.5 text-sm font-bold text-primary dark:text-blue-400">
               <span>Total estimado:</span>
               <span id="resTotalEst">$ 0 COP</span>
             </div>
@@ -240,7 +240,7 @@
           <h3 class="font-bold text-base text-on-surface dark:text-white">Solicitud de reserva registrada</h3>
           <p class="text-xs text-on-surface-variant dark:text-slate-400">Un asesor verificará los datos y te contactará para confirmar la entrega en nuestra sede de Neiva. Ten a mano tu documento y licencia vigente.</p>
         </div>
-        <button onclick="closeReserveModal()" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container transition-colors">Volver al catálogo</button>
+        <button id="btnBackCatalog" onclick="closeReserveModal()" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container transition-colors">Volver al catálogo</button>
       </div>
     </div>
   </div>
@@ -251,6 +251,30 @@
     let catalogVehicles = [];
     let selectedCategory = 'ALL';
     let activeVehicle = null;
+    let luxuryIndex = 0;
+
+    const VEHICLE_SPECS = {
+      ABC123: { seats: '5 puestos', trans: 'Manual',     fuel: 'Gasolina', note: 'Compacto ágil ideal para ciudad y trayectos cortos.' },
+      KIA204: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'Conducción cómoda y bajo consumo en tráfico urbano.' },
+      SUZ310: { seats: '5 puestos', trans: 'Manual',     fuel: 'Híbrido',  note: 'Tecnología híbrida ligera con excelente rendimiento.' },
+      JKL012: { seats: '5 puestos', trans: 'Manual',     fuel: 'Gasolina', note: 'Sedán amplio de gran baúl para viajes familiares.' },
+      DEF456: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'Crossover equilibrado para ciudad y carretera regional.' },
+      NIS412: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'Sedán confortable con asistencias de conducción.' },
+      VWG520: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'Estabilidad en carretera y cabina espaciosa.' },
+      TOY789: { seats: '5 puestos', trans: 'Manual 4x4', fuel: 'Diésel',   note: 'Tracción 4x4 lista para vías rurales y carga exigente.' },
+      REN630: { seats: '5 puestos', trans: 'Manual 4x4', fuel: 'Gasolina', note: 'Versatilidad doble cabina para trabajo o aventura.' },
+      FOR715: { seats: '7 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'Tres filas de asientos para grupos o familias.' },
+      GHI789: { seats: '4 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'Desempeño ejecutivo, entrega personalizada en sede y asistencia prioritaria 24/7.' },
+      MER890: { seats: '5 puestos', trans: 'Automático', fuel: 'Híbrido',  note: 'Sedán insignia de alto confort, cabina silenciosa y atención preferencial.' },
+      RNG925: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina', note: 'SUV de lujo británica con presencia imponente para ciudad y carreteras del Huila.' },
+      POR940: { seats: '4 puestos', trans: 'Automático', fuel: 'Híbrido',  note: 'Gran turismo deportivo de 4 puertas con propulsión híbrida enchufable de alto desempeño.' }
+    };
+
+    function getVehicleSpecs(v) {
+      if (VEHICLE_SPECS[v.plate]) return VEHICLE_SPECS[v.plate];
+      const isAuto = v.type !== 'Económico';
+      return { seats: '5 puestos', trans: isAuto ? 'Automático' : 'Manual', fuel: 'Gasolina', note: 'Vehículo revisado y listo para entrega inmediata.' };
+    }
 
     function formatCOP(val) {
       return '$ ' + Number(val).toLocaleString('es-CO') + ' COP';
@@ -286,12 +310,48 @@
       }, 3600);
     }
 
+    function applyAtmosphere() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const isLux = selectedCategory === 'Gama alta / Lujo';
+      const body = document.getElementById('pageBody');
+      const header = document.getElementById('topHeader');
+      const iconBox = document.getElementById('brandIconBox');
+      const staffIcon = document.getElementById('staffBadgeIcon');
+      const heroTag = document.getElementById('heroTag');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroDesc = document.getElementById('heroDesc');
+
+      if (isLux) {
+        body.style.backgroundColor = isDark ? '#090a0c' : '#f4f1ea';
+        header.style.backgroundColor = isDark ? 'rgba(17, 19, 23, 0.94)' : 'rgba(244, 241, 234, 0.94)';
+        iconBox.style.backgroundColor = isDark ? '#d4b475' : '#8a6a2c';
+        iconBox.style.color = isDark ? '#090a0c' : '#ffffff';
+        staffIcon.style.color = isDark ? '#d4b475' : '#8a6a2c';
+        heroTag.style.color = isDark ? '#d4b475' : '#8a6a2c';
+        heroTag.textContent = 'Colección Ejecutiva · Gama alta';
+        heroTitle.textContent = 'Conducción superior para viajes ejecutivos';
+        heroDesc.textContent = 'Unidades seleccionadas con atención prioritaria en sede Neiva y seguro ampliado.';
+      } else {
+        body.style.backgroundColor = '';
+        header.style.backgroundColor = '';
+        iconBox.style.backgroundColor = '';
+        iconBox.style.color = '';
+        staffIcon.style.color = '';
+        heroTag.style.color = '';
+        heroTag.textContent = 'Flota operativa en Neiva';
+        heroTitle.textContent = 'Movilidad sin fricciones en el Huila';
+        heroDesc.textContent = 'Disponibilidad real en sede, tarifas claras en COP y solicitud de reserva directa sin intermediarios.';
+      }
+      document.documentElement.style.backgroundColor = isLux ? (isDark ? '#090a0c' : '#f4f1ea') : (isDark ? '#020617' : '#faf8ff');
+    }
+
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
       document.documentElement.classList.toggle('light', !isDark);
-      document.documentElement.style.backgroundColor = isDark ? '#020617' : '#faf8ff';
       localStorage.setItem('nrc_dark_mode', isDark ? 'dark' : 'light');
       document.getElementById('themeIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      applyAtmosphere();
+      renderCatalog();
     }
 
     function initThemeIcon() {
@@ -301,13 +361,39 @@
 
     function setCategory(cat) {
       selectedCategory = cat;
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        const active = btn.dataset.cat === cat;
-        btn.className = active
-          ? 'cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary transition-colors'
-          : 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors';
-      });
+      luxuryIndex = 0;
+      updateCategoryPills();
+      applyAtmosphere();
       renderCatalog();
+    }
+
+    function updateCategoryPills() {
+      const isLux = selectedCategory === 'Gama alta / Lujo';
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === selectedCategory;
+        const isLuxBtn = btn.dataset.cat === 'Gama alta / Lujo';
+        btn.style.backgroundColor = '';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+        if (active) {
+          if (isLux) {
+            btn.className = 'cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors';
+            btn.style.backgroundColor = isDark ? '#d4b475' : '#8a6a2c';
+            btn.style.color = isDark ? '#090a0c' : '#ffffff';
+            btn.style.borderColor = isDark ? '#d4b475' : '#8a6a2c';
+          } else {
+            btn.className = 'cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary transition-colors';
+          }
+        } else if (isLuxBtn) {
+          btn.className = 'cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors';
+          btn.style.backgroundColor = isDark ? 'rgba(212, 180, 117, 0.08)' : 'rgba(138, 106, 44, 0.08)';
+          btn.style.color = isDark ? '#d4b475' : '#8a6a2c';
+          btn.style.borderColor = isDark ? 'rgba(212, 180, 117, 0.4)' : 'rgba(138, 106, 44, 0.35)';
+        } else {
+          btn.className = 'cat-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800/80 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors';
+        }
+      });
     }
 
     function getSelectedDays() {
@@ -340,39 +426,34 @@
       try {
         const res = await fetch('/api/public/vehicles');
         catalogVehicles = await res.json();
+        updateCategoryPills();
+        applyAtmosphere();
         renderCatalog();
       } catch (err) {
         showToast('No se pudo cargar el catálogo de vehículos.', 'error');
       }
     }
 
-    const VEHICLE_SPECS = {
-      ABC123: { seats: '5 puestos', trans: 'Manual',     fuel: 'Gasolina' },
-      KIA204: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
-      SUZ310: { seats: '5 puestos', trans: 'Manual',     fuel: 'Híbrido'  },
-      JKL012: { seats: '5 puestos', trans: 'Manual',     fuel: 'Gasolina' },
-      DEF456: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
-      NIS412: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
-      VWG520: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
-      TOY789: { seats: '5 puestos', trans: 'Manual 4x4', fuel: 'Diésel'   },
-      REN630: { seats: '5 puestos', trans: 'Manual 4x4', fuel: 'Gasolina' },
-      FOR715: { seats: '7 puestos', trans: 'Automático', fuel: 'Gasolina' },
-      GHI789: { seats: '4 puestos', trans: 'Automático', fuel: 'Gasolina' },
-      MER890: { seats: '5 puestos', trans: 'Automático', fuel: 'Híbrido'  }
-    };
+    function stepLuxury(delta, total) {
+      luxuryIndex = (luxuryIndex + delta + total) % total;
+      renderCatalog();
+    }
 
-    function getVehicleSpecs(v) {
-      if (VEHICLE_SPECS[v.plate]) return VEHICLE_SPECS[v.plate];
-      const isAuto = v.type !== 'Económico';
-      return { seats: '5 puestos', trans: isAuto ? 'Automático' : 'Manual', fuel: 'Gasolina' };
+    function selectLuxury(idx) {
+      luxuryIndex = idx;
+      renderCatalog();
     }
 
     function renderCatalog() {
-      const grid = document.getElementById('catalogGrid');
+      const editorial = document.getElementById('editorialList');
+      const showcase = document.getElementById('luxuryShowcase');
       const q = (document.getElementById('catalogSearch').value || '').toLowerCase().trim();
       const days = getSelectedDays();
+      const isLuxMode = selectedCategory === 'Gama alta / Lujo';
+      const isDark = document.documentElement.classList.contains('dark');
 
       const filtered = catalogVehicles.filter(v => {
+        if (selectedCategory === 'ALL' && !q && v.type === 'Gama alta / Lujo') return false;
         const matchCat = selectedCategory === 'ALL' || v.type === selectedCategory;
         const matchQ = v.brand.toLowerCase().includes(q) || v.model.toLowerCase().includes(q) || v.type.toLowerCase().includes(q) || v.plate.toLowerCase().includes(q);
         return matchCat && matchQ;
@@ -381,59 +462,211 @@
       document.getElementById('fleetCountBadge').textContent = `${filtered.length} vehículo(s) disponible(s)`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-surface dark:bg-slate-900 rounded-2xl border border-outline-variant/40 dark:border-slate-800 p-8 text-center text-sm text-on-surface-variant dark:text-slate-400">No encontramos vehículos disponibles con esos filtros.</div>`;
+        editorial.classList.remove('hidden');
+        showcase.classList.add('hidden');
+        editorial.innerHTML = `<div class="py-12 text-center text-sm text-on-surface-variant dark:text-slate-400">No encontramos vehículos disponibles con esos filtros.</div>`;
         return;
       }
 
-      grid.innerHTML = '';
+      if (isLuxMode) {
+        editorial.classList.add('hidden');
+        showcase.classList.remove('hidden');
+        if (luxuryIndex >= filtered.length) luxuryIndex = 0;
+
+        const v = filtered[luxuryIndex];
+        const specs = getVehicleSpecs(v);
+        const totalEst = days * v.rate + (v.surcharge || 0);
+        const accent = isDark ? '#d4b475' : '#8a6a2c';
+        const panelBg = isDark ? '#111317' : '#eae5da';
+        const borderCol = isDark ? '#26241e' : '#d8d1c3';
+        const btnBg = isDark ? '#d4b475' : '#161513';
+        const btnTx = isDark ? '#090a0c' : '#f4f1ea';
+
+        showcase.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border grid grid-cols-1 lg:grid-cols-12 items-stretch" style="border-color:${borderCol}; background:${isDark ? '#0d0f12' : '#f8f5ef'};">
+            <div class="lg:col-span-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r" style="background:${panelBg}; border-color:${borderCol};">
+              <div class="px-5 pt-4 flex items-center justify-between text-xs font-semibold" style="color:${accent};">
+                <span>${String(luxuryIndex + 1).padStart(2, '0')} / ${String(filtered.length).padStart(2, '0')} · Colección Ejecutiva</span>
+                <span class="font-mono">${v.plate}</span>
+              </div>
+              <div class="p-4 sm:p-6">
+                <img src="${v.imageUrl || '/img/ghi789.jpg'}" alt="${v.brand} ${v.model}" class="w-full aspect-video object-cover rounded-xl shadow-md"/>
+              </div>
+              <div class="px-5 pb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant dark:text-slate-400">
+                <span>${specs.seats} · ${specs.trans} · A/C · ${specs.fuel}</span>
+                <span>SOAT y seguro ampliado incluidos</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div class="space-y-3">
+                <span class="text-xs font-semibold" style="color:${accent};">${v.brand}</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">${v.brand} ${v.model}</h2>
+                <p class="text-sm text-on-surface-variant dark:text-slate-400 leading-relaxed">${specs.note}</p>
+              </div>
+
+              <div class="pt-5 border-t space-y-4 tabular-nums" style="border-color:${borderCol};">
+                <div>
+                  <span class="text-3xl font-extrabold" style="color:${accent};">${formatCOP(v.rate)}</span>
+                  <span class="text-xs text-on-surface-variant dark:text-slate-400"> / día</span>
+                  ${v.surcharge > 0 ? `<span class="block text-xs text-on-surface-variant dark:text-slate-400 mt-1">Recargo único gama alta: ${formatCOP(v.surcharge)}</span>` : ''}
+                  <span class="block text-xs font-semibold mt-1">Estimado por ${days} día${days > 1 ? 's' : ''}: ${formatCOP(totalEst)}</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button onclick="openReserveModal('${v.plate}')" class="flex-1 py-3 px-5 rounded-xl font-semibold text-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2" style="background:${btnBg}; color:${btnTx};">
+                    Reservar unidad
+                  </button>
+                  ${filtered.length > 1 ? `
+                    <button onclick="stepLuxury(-1, ${filtered.length})" aria-label="Unidad anterior" class="px-3.5 py-3 rounded-xl border text-xs font-semibold hover:opacity-80" style="border-color:${borderCol};">←</button>
+                    <button onclick="stepLuxury(1, ${filtered.length})" class="px-4 py-3 rounded-xl border text-xs font-semibold hover:opacity-80" style="border-color:${borderCol};">Siguiente →</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${filtered.length > 1 ? `
+            <div class="flex flex-wrap items-center gap-3">
+              ${filtered.map((item, idx) => `
+                <button onclick="selectLuxury(${idx})" class="flex items-center gap-3 px-3 py-2 rounded-xl border text-left transition-all ${idx === luxuryIndex ? 'font-semibold' : 'opacity-70 hover:opacity-100'}" style="border-color:${idx === luxuryIndex ? accent : borderCol}; background:${isDark ? '#111317' : '#eae5da'};">
+                  <img src="${item.imageUrl}" alt="${item.brand} ${item.model}" class="w-14 h-9 object-cover rounded-md"/>
+                  <div class="text-xs">
+                    <span class="block">${item.brand} ${item.model}</span>
+                    <span class="text-[11px] tabular-nums" style="color:${accent};">${formatCOP(item.rate)}/día</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+        return;
+      }
+
+      showcase.classList.add('hidden');
+      editorial.classList.remove('hidden');
+      editorial.innerHTML = '';
+
       filtered.forEach(v => {
         const totalEst = days * v.rate + (v.surcharge || 0);
         const specs = getVehicleSpecs(v);
-        const card = document.createElement('article');
-        card.className = 'bg-surface dark:bg-slate-900 rounded-2xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col';
-        card.innerHTML = `
-          <div class="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <img src="${v.imageUrl || '/img/abc123.jpg'}" alt="${v.brand} ${v.model}" class="w-full h-full object-cover" loading="lazy"/>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface/90 dark:bg-slate-900/90 text-primary dark:text-blue-400 border border-outline-variant/30 dark:border-slate-700 backdrop-blur-xs">${v.type}</span>
+        const row = document.createElement('article');
+        row.className = 'py-6 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-center';
+        row.innerHTML = `
+          <div class="md:col-span-4 lg:col-span-4">
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900">
+              <img src="${v.imageUrl || '/img/abc123.jpg'}" alt="${v.brand} ${v.model}" class="w-full h-full object-cover" loading="lazy"/>
+            </div>
           </div>
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <h2 class="font-bold text-base text-on-surface dark:text-white leading-snug">${v.brand} ${v.model}</h2>
-                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-400 shrink-0">${v.plate}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-on-surface-variant dark:text-slate-400">
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">group</span>${specs.seats}</span>
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">settings</span>${specs.trans}</span>
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">ac_unit</span>A/C</span>
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">local_gas_station</span>${specs.fuel}</span>
-              </div>
-              <div class="tabular-nums pt-0.5">
-                <span class="text-lg font-extrabold text-primary dark:text-blue-400">${formatCOP(v.rate)}</span>
-                <span class="text-xs text-on-surface-variant dark:text-slate-400"> / día</span>
-              </div>
-              ${v.surcharge > 0 ? `<p class="text-[11px] text-on-surface-variant dark:text-slate-400 tabular-nums">Incluye recargo gama alta: ${formatCOP(v.surcharge)}</p>` : ''}
-            </div>
 
-            <div class="pt-3 border-t border-outline-variant/30 dark:border-slate-800 space-y-3">
-              <div class="flex items-center justify-between text-xs tabular-nums">
-                <span class="text-on-surface-variant dark:text-slate-400">Estimado (${days} día${days > 1 ? 's' : ''}):</span>
-                <strong class="text-on-surface dark:text-white font-bold">${formatCOP(totalEst)}</strong>
-              </div>
-              <button onclick="openReserveModal('${v.plate}')" class="w-full py-2.5 px-4 bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-semibold text-[13px] rounded-xl shadow-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                Reservar este auto
-              </button>
+          <div class="md:col-span-5 lg:col-span-5 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-semibold text-primary dark:text-blue-400">${v.type}</span>
+              <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-400">${v.plate}</span>
             </div>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight leading-snug">${v.brand} ${v.model}</h2>
+            <p class="text-[13px] text-on-surface-variant dark:text-slate-400 leading-relaxed">${specs.note}</p>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-on-surface-variant dark:text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-base text-primary dark:text-blue-400">group</span>${specs.seats}</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-base text-primary dark:text-blue-400">settings</span>${specs.trans}</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-base text-primary dark:text-blue-400">ac_unit</span>A/C</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-base text-primary dark:text-blue-400">local_gas_station</span>${specs.fuel}</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-3 lg:col-span-3 flex flex-row md:flex-col items-center md:items-end justify-between gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-outline-variant/20 dark:border-slate-800/60 tabular-nums">
+            <div class="md:text-right">
+              <span class="text-xl font-extrabold text-primary dark:text-blue-400 block">${formatCOP(v.rate)}</span>
+              <span class="text-xs text-on-surface-variant dark:text-slate-400 block">por día · Est. ${days}d: <strong class="text-on-surface dark:text-slate-200">${formatCOP(totalEst)}</strong></span>
+              ${v.surcharge > 0 ? `<span class="text-[11px] text-on-surface-variant dark:text-slate-400 block">Incluye recargo lujo: ${formatCOP(v.surcharge)}</span>` : ''}
+            </div>
+            <button onclick="openReserveModal('${v.plate}')" class="px-5 py-2.5 bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-semibold text-[13px] rounded-xl shadow-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0">
+              Reservar este auto
+            </button>
           </div>
         `;
-        grid.appendChild(card);
+        editorial.appendChild(row);
       });
+
+      const luxCount = catalogVehicles.filter(v => v.type === 'Gama alta / Lujo').length;
+      if (selectedCategory === 'ALL' && !q && luxCount > 0) {
+        const accent = isDark ? '#d4b475' : '#8a6a2c';
+        const luxBanner = document.createElement('div');
+        luxBanner.className = 'py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+        luxBanner.innerHTML = `
+          <div>
+            <span class="text-xs font-semibold block" style="color:${accent};">Colección Ejecutiva</span>
+            <p class="text-sm font-bold text-on-surface dark:text-white">¿Buscas un vehículo de gama alta? Explora nuestras ${luxCount} unidades exclusivas.</p>
+          </div>
+          <button onclick="setCategory('Gama alta / Lujo')" class="px-4 py-2 rounded-xl border text-xs font-semibold transition-colors shrink-0 hover:opacity-85" style="border-color:${accent}; color:${accent};">
+            Ir a Gama alta / Lujo →
+          </button>
+        `;
+        editorial.appendChild(luxBanner);
+      }
+    }
+
+    function applyModalTheme(isLux) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const card = document.getElementById('modalReserveCard');
+      const hdrIcon = document.getElementById('resHeaderIcon');
+      const titleEl = document.getElementById('resModalTitle');
+      const vCard = document.getElementById('resVehicleCard');
+      const vType = document.getElementById('resVehicleType');
+      const sumBox = document.getElementById('resSummaryBox');
+      const totRow = document.getElementById('resTotalRow');
+      const submitBtn = document.getElementById('btnSubmitReserve');
+      const codeEl = document.getElementById('resConfirmCode');
+      const backBtn = document.getElementById('btnBackCatalog');
+
+      if (isLux) {
+        const accent = isDark ? '#d4b475' : '#8a6a2c';
+        const btnBg = isDark ? '#d4b475' : '#161513';
+        const btnTx = isDark ? '#090a0c' : '#f4f1ea';
+        const borderCol = isDark ? '#26241e' : '#d8d1c3';
+        const subBg = isDark ? '#111317' : '#eae5da';
+
+        card.style.backgroundColor = isDark ? '#0d0f12' : '#f8f5ef';
+        card.style.borderColor = borderCol;
+        hdrIcon.textContent = 'workspace_premium';
+        hdrIcon.style.color = accent;
+        titleEl.textContent = 'Reserva · Colección Ejecutiva';
+        vCard.style.backgroundColor = subBg;
+        vCard.style.borderColor = borderCol;
+        vType.style.color = accent;
+        sumBox.style.backgroundColor = subBg;
+        sumBox.style.borderColor = borderCol;
+        totRow.style.color = accent;
+        submitBtn.style.backgroundColor = btnBg;
+        submitBtn.style.color = btnTx;
+        codeEl.style.color = accent;
+        backBtn.style.backgroundColor = btnBg;
+        backBtn.style.color = btnTx;
+      } else {
+        card.style.backgroundColor = '';
+        card.style.borderColor = '';
+        hdrIcon.textContent = 'event_available';
+        hdrIcon.style.color = '';
+        titleEl.textContent = 'Solicitar reserva de vehículo';
+        vCard.style.backgroundColor = '';
+        vCard.style.borderColor = '';
+        vType.style.color = '';
+        sumBox.style.backgroundColor = '';
+        sumBox.style.borderColor = '';
+        totRow.style.color = '';
+        submitBtn.style.backgroundColor = '';
+        submitBtn.style.color = '';
+        codeEl.style.color = '';
+        backBtn.style.backgroundColor = '';
+        backBtn.style.color = '';
+      }
     }
 
     function openReserveModal(plate) {
       const v = catalogVehicles.find(x => x.plate === plate);
       if (!v) return;
       activeVehicle = v;
+      applyModalTheme(v.type === 'Gama alta / Lujo');
 
       document.getElementById('reserveFormView').classList.remove('hidden');
       document.getElementById('reserveSuccessView').classList.add('hidden');
