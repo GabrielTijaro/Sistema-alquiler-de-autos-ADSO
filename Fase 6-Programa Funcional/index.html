@@ -52,6 +52,8 @@
     };
   </script>
   <style>
+    html.dark { color-scheme: dark; }
+    html.light { color-scheme: light; }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -164,7 +166,21 @@
           <span class="material-symbols-outlined text-xl">receipt_long</span>
           <span>Facturación</span>
         </button>
+        <button onclick="switchTab('reservations')" id="nav-reservations" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-xl">event_available</span>
+            <span>Reservas web</span>
+          </span>
+          <span id="pendingResBadge" class="hidden px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-primary text-on-primary tabular-nums">0</span>
+        </button>
       </nav>
+
+      <div class="px-3 pb-2">
+        <a href="/" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-primary dark:text-blue-400 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">
+          <span class="material-symbols-outlined text-base">storefront</span>
+          <span>Ver catálogo público</span>
+        </a>
+      </div>
 
       <div class="p-3.5 border-t border-outline-variant/30 dark:border-slate-800 bg-surface-container-low/50 dark:bg-slate-900/80">
         <div class="flex items-center justify-between text-xs">
@@ -479,6 +495,35 @@
             </div>
 
             <div id="invoicesMobileCards" class="block md:hidden p-3 space-y-3">
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-reservations" class="hidden space-y-4">
+          <div>
+            <h3 class="font-bold text-xl tracking-tight text-on-surface dark:text-white">Solicitudes de reservas web</h3>
+            <p class="text-[13px] text-on-surface-variant dark:text-slate-400">Reservas anticipadas enviadas desde la vitrina pública</p>
+          </div>
+
+          <div class="bg-surface dark:bg-slate-900 rounded-xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left text-[13px] tabular-nums">
+                <thead class="bg-surface-container-low dark:bg-slate-800/60 text-on-surface-variant dark:text-slate-300 font-semibold text-xs">
+                  <tr>
+                    <th class="p-3.5">Código</th>
+                    <th class="p-3.5">Vehículo</th>
+                    <th class="p-3.5">Cliente</th>
+                    <th class="p-3.5">Teléfono</th>
+                    <th class="p-3.5">Periodo</th>
+                    <th class="p-3.5">Estado</th>
+                    <th class="p-3.5 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="reservationsTableBody" class="divide-y divide-outline-variant/20 dark:divide-slate-800">
+                </tbody>
+              </table>
+            </div>
+            <div id="reservationsMobileCards" class="block md:hidden p-3 space-y-3">
             </div>
           </div>
         </section>
@@ -907,6 +952,7 @@
     let vehicles = [];
     let customers = [];
     let rentals = [];
+    let reservations = [];
 
     async function apiRequest(url, method = 'GET', payload = null) {
       const opts = { method, headers: {} };
@@ -927,6 +973,7 @@
       vehicles = data.vehicles || [];
       customers = data.customers || [];
       rentals = data.rentals || [];
+      reservations = data.reservations || [];
       refreshAllViews();
     }
 
@@ -959,7 +1006,7 @@
       ['btnQuickNewVehicle', 'btnFleetNewVehicle'].forEach(id => {
         document.getElementById(id)?.classList.toggle('hidden', !isAdmin);
       });
-      ['btnQuickNewCustomer', 'btnCustomersNewCustomer', 'btnQuickNewRental', 'btnRentalsNewRental'].forEach(id => {
+      ['btnQuickNewCustomer', 'btnCustomersNewCustomer', 'btnQuickNewRental', 'btnRentalsNewRental', 'nav-reservations'].forEach(id => {
         document.getElementById(id)?.classList.toggle('hidden', !canManageOps);
       });
     }
@@ -977,7 +1024,7 @@
       applyRolePermissions(currentUser.role);
 
       const savedTab = sessionStorage.getItem('nrc_active_tab');
-      if (savedTab && ['dashboard', 'fleet', 'customers', 'rentals', 'invoices'].includes(savedTab)) {
+      if (savedTab && ['dashboard', 'fleet', 'customers', 'rentals', 'invoices', 'reservations'].includes(savedTab)) {
         switchTab(savedTab);
       }
 
@@ -1025,10 +1072,11 @@
 
     function switchTab(tabId) {
       sessionStorage.setItem('nrc_active_tab', tabId);
-      const tabs = ['dashboard', 'fleet', 'customers', 'rentals', 'invoices'];
+      const tabs = ['dashboard', 'fleet', 'customers', 'rentals', 'invoices', 'reservations'];
       tabs.forEach(t => {
         const sec = document.getElementById('tab-' + t);
         const btn = document.getElementById('nav-' + t);
+        if (!sec || !btn) return;
         if (t === tabId) {
           sec.classList.remove('hidden');
           btn.classList.add('bg-surface-container', 'text-primary', 'font-semibold', 'dark:bg-slate-800', 'dark:text-blue-400');
@@ -1045,9 +1093,10 @@
         fleet: 'Gestión de flota vehicular',
         customers: 'Base de clientes y arrendatarios',
         rentals: 'Contratos y operaciones de alquiler',
-        invoices: 'Módulo de facturación y liquidación'
+        invoices: 'Módulo de facturación y liquidación',
+        reservations: 'Solicitudes de reservas web'
       };
-      document.getElementById('headerTitle').textContent = titles[tabId];
+      document.getElementById('headerTitle').textContent = titles[tabId] || 'Panel de control';
       toggleSidebar(false);
     }
 
@@ -1073,6 +1122,85 @@
       renderCustomers();
       renderRentals();
       renderInvoices();
+      renderReservations();
+    }
+
+    function renderReservations() {
+      const tbody = document.getElementById('reservationsTableBody');
+      const mcards = document.getElementById('reservationsMobileCards');
+      const badge = document.getElementById('pendingResBadge');
+      if (!tbody || !mcards) return;
+
+      const pendingCount = reservations.filter(r => r.status === 'PENDING').length;
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+
+      tbody.innerHTML = '';
+      mcards.innerHTML = '';
+
+      if (reservations.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-on-surface-variant dark:text-slate-400">No hay solicitudes de reserva registradas desde la vitrina web.</td></tr>';
+        mcards.innerHTML = '<div class="p-6 text-center text-on-surface-variant dark:text-slate-400 text-xs">No hay solicitudes de reserva registradas.</div>';
+        return;
+      }
+
+      reservations.forEach(res => {
+        const code = 'RES-' + String(res.id).padStart(4, '0');
+        let stPill = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-warning-container text-warning dark:bg-amber-950 dark:text-amber-300">Pendiente</span>';
+        if (res.status === 'CONFIRMED') {
+          stPill = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-container text-success dark:bg-emerald-950 dark:text-emerald-400">Confirmada</span>';
+        } else if (res.status === 'CANCELLED') {
+          stPill = '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-error-container text-error dark:bg-red-950 dark:text-red-400">Cancelada</span>';
+        }
+
+        const actions = res.status === 'PENDING' ? `
+          <div class="flex justify-end gap-1.5">
+            <button onclick="updateReservationStatus(${res.id}, 'CONFIRMED')" class="px-2.5 py-1 rounded bg-primary text-white font-semibold text-[11px] hover:bg-primary-container">Confirmar</button>
+            <button onclick="updateReservationStatus(${res.id}, 'CANCELLED')" class="px-2.5 py-1 rounded border border-outline-variant dark:border-slate-700 text-error dark:text-red-400 font-semibold text-[11px] hover:bg-error-container dark:hover:bg-red-950">Cancelar</button>
+          </div>` : `<span class="text-[11px] text-on-surface-variant dark:text-slate-400">Gestionada</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
+        tr.innerHTML = `
+          <td class="p-3.5 font-mono font-bold text-primary dark:text-blue-400">${code}</td>
+          <td class="p-3.5"><span class="font-semibold">${res.vehicle}</span> <span class="font-mono text-on-surface-variant dark:text-slate-400">(${res.plate})</span></td>
+          <td class="p-3.5"><span class="font-semibold block">${res.customerName}</span><span class="text-[11px] text-on-surface-variant dark:text-slate-400">${res.docType}: ${res.document}</span></td>
+          <td class="p-3.5">${res.phone}</td>
+          <td class="p-3.5">${res.startDate} al ${res.dueDate}</td>
+          <td class="p-3.5">${stPill}</td>
+          <td class="p-3.5 text-right">${actions}</td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-primary dark:text-blue-400">${code}</span>
+            ${stPill}
+          </div>
+          <div class="text-on-surface-variant dark:text-slate-400 space-y-0.5 tabular-nums">
+            <div class="font-bold text-on-surface dark:text-white">${res.vehicle} (${res.plate})</div>
+            <div>Cliente: ${res.customerName} (${res.docType}: ${res.document})</div>
+            <div>Tel: ${res.phone}</div>
+            <div>Periodo: ${res.startDate} al ${res.dueDate}</div>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">${actions}</div>
+        `;
+        mcards.appendChild(card);
+      });
+    }
+
+    async function updateReservationStatus(id, status) {
+      try {
+        await apiRequest('/api/reservations/status', 'POST', { id, status });
+        await loadStateFromServer();
+        showToast(status === 'CONFIRMED' ? 'Reserva confirmada.' : 'Reserva cancelada.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     function renderDashboard() {

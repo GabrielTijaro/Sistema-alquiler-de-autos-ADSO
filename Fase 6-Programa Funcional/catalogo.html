@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alquiler de autos — Catálogo y reservas</title>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('nrc_dark_mode');
+      const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('light', !isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#020617' : '#faf8ff';
+    })();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#0037b0",
+            "primary-container": "#1d4ed8",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#dce1ff",
+            background: "#faf8ff",
+            surface: "#ffffff",
+            "surface-container": "#eaedff",
+            "surface-container-low": "#f2f3ff",
+            "surface-container-high": "#e2e7ff",
+            "on-surface": "#131b2e",
+            "on-surface-variant": "#434655",
+            outline: "#747686",
+            "outline-variant": "#c4c5d7",
+            error: "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            success: "#15803d",
+            "success-container": "#dcfce7",
+            warning: "#b45309",
+            "warning-container": "#fef3c7"
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html.dark { color-scheme: dark; }
+    html.light { color-scheme: light; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: toastIn 180ms ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-primary-fixed selection:text-primary transition-colors duration-200 min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-surface/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-outline-variant/40 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+        <div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0">
+          <span class="material-symbols-outlined text-xl">directions_car</span>
+        </div>
+        <div>
+          <span class="block font-bold text-base text-on-surface dark:text-white leading-tight">Alquiler de autos</span>
+          <span class="block text-xs text-on-surface-variant dark:text-slate-400">Sede Neiva, Huila</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="toggleDarkMode()" id="darkModeToggleBtn" aria-label="Cambiar tema claro u oscuro" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors">
+          <span id="themeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
+        </button>
+        <a href="/panel" class="px-3 py-2 rounded-lg border border-outline-variant/60 dark:border-slate-700 text-xs sm:text-[13px] font-semibold text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base text-primary dark:text-blue-400">badge</span>
+          <span>Acceso personal</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <section class="bg-surface dark:bg-slate-900 rounded-2xl border border-outline-variant/40 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="space-y-1 max-w-2xl">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface dark:text-white">Encuentra el vehículo ideal para tu viaje</h1>
+          <p class="text-sm text-on-surface-variant dark:text-slate-400">Consulta nuestra flota disponible en tiempo real, calcula el valor según tus fechas y solicita tu reserva sin intermediarios.</p>
+        </div>
+        <div class="text-xs text-on-surface-variant dark:text-slate-400 tabular-nums shrink-0">
+          <span id="fleetCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-800 font-semibold text-primary dark:text-blue-400">Cargando flota...</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-outline-variant/30 dark:border-slate-800">
+        <div>
+          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Fecha de recogida</label>
+          <input type="date" id="filterStartDate" onchange="syncCatalogDates()" class="w-full px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Fecha de devolución</label>
+          <input type="date" id="filterDueDate" onchange="renderCatalog()" class="w-full px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-on-surface dark:text-slate-300 mb-1">Buscar vehículo</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
+            <input type="text" id="catalogSearch" oninput="renderCatalog()" placeholder="Busca por marca, modelo o gama (ej. Mazda, Hilux, SUV)" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" id="categoryPills">
+        <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary transition-colors">Todos</button>
+        <button onclick="setCategory('Económico')" data-cat="Económico" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Económico</button>
+        <button onclick="setCategory('Gama media')" data-cat="Gama media" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Gama media</button>
+        <button onclick="setCategory('Camioneta / SUV')" data-cat="Camioneta / SUV" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Camioneta / SUV</button>
+        <button onclick="setCategory('Gama alta / Lujo')" data-cat="Gama alta / Lujo" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors">Gama alta / Lujo</button>
+      </div>
+    </section>
+
+    <section id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    </section>
+
+  </main>
+
+  <footer class="border-t border-outline-variant/30 dark:border-slate-800 py-5 text-center text-xs text-on-surface-variant dark:text-slate-400">
+    Alquiler de autos, sede Neiva, Huila — Cra 5 # 10-20, PBX (608) 871-2345
+  </footer>
+
+  <div id="modalReserve" class="hidden fixed inset-0 bg-on-surface/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-surface dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-t sm:border border-outline-variant/40 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800 pb-3">
+        <h2 class="font-bold text-base text-on-surface dark:text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-blue-400">event_available</span>
+          Solicitar reserva de vehículo
+        </h2>
+        <button onclick="closeReserveModal()" aria-label="Cerrar ventana" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div id="reserveFormView" class="space-y-4">
+        <div class="flex items-center gap-3.5 p-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 dark:border-slate-700">
+          <img id="resVehicleImg" src="" alt="" class="w-24 h-16 object-cover rounded-lg bg-slate-200 dark:bg-slate-800 shrink-0"/>
+          <div class="min-w-0 flex-1">
+            <span id="resVehicleType" class="text-[11px] font-semibold text-primary dark:text-blue-400 block">Gama</span>
+            <strong id="resVehicleTitle" class="text-sm font-bold text-on-surface dark:text-white block truncate">Vehículo</strong>
+            <span id="resVehicleRate" class="text-xs text-on-surface-variant dark:text-slate-400 tabular-nums">$ 0 COP / día</span>
+          </div>
+        </div>
+
+        <form id="formReserve" onsubmit="handleReserveSubmit(event)" class="space-y-3 text-xs">
+          <input type="hidden" id="resPlate"/>
+
+          <div>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Nombre completo</label>
+            <input type="text" id="resName" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Andrés Felipe Cuellar"/>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tipo de documento</label>
+              <select id="resDocType" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none">
+                <option value="CC">Cédula de ciudadanía</option>
+                <option value="CE">Cédula de extranjería</option>
+                <option value="PASAPORTE">Pasaporte</option>
+                <option value="DNI">DNI extranjero</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Número de documento</label>
+              <input type="text" id="resDocNum" required minlength="5" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="1075634521"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Teléfono / WhatsApp</label>
+            <input type="tel" id="resPhone" required minlength="7" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="+57 3124567890"/>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de recogida</label>
+              <input type="date" id="resStartDate" onchange="syncModalDates()" required class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución</label>
+              <input type="date" id="resDueDate" onchange="updateReserveSummary()" required class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 dark:border-slate-700 space-y-1 tabular-nums">
+            <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
+              <span>Días estimados:</span>
+              <span id="resDays" class="font-bold text-on-surface dark:text-white">3 día(s)</span>
+            </div>
+            <div id="resSurchargeRow" class="hidden flex justify-between text-on-surface-variant dark:text-slate-400">
+              <span>Recargo gama alta:</span>
+              <span id="resSurchargeVal" class="font-bold text-on-surface dark:text-white">$ 0 COP</span>
+            </div>
+            <div class="flex justify-between border-t border-outline-variant/30 dark:border-slate-700 pt-1.5 text-sm font-bold text-primary dark:text-blue-400">
+              <span>Total estimado:</span>
+              <span id="resTotalEst">$ 0 COP</span>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-surface-container-low/70 dark:bg-slate-800/40 text-[11px] text-on-surface-variant dark:text-slate-400 leading-relaxed">
+            <strong class="text-on-surface dark:text-slate-200 block mb-0.5">Condiciones incluidas:</strong>
+            SOAT vigente, revisión técnico-mecánica al día y asistencia en vía. Presenta documento original y licencia de conducción vigente al recoger en sede Neiva.
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-outline-variant/30 dark:border-slate-800">
+            <button type="button" onclick="closeReserveModal()" class="w-full py-2.5 px-4 rounded-xl border border-outline-variant dark:border-slate-700 font-semibold text-sm text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+            <button type="submit" id="btnSubmitReserve" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container active:scale-[0.99] shadow-sm transition-all">Enviar reserva</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="reserveSuccessView" class="hidden text-center space-y-4 py-3">
+        <div class="w-12 h-12 rounded-full bg-success-container dark:bg-emerald-950 text-success dark:text-emerald-400 mx-auto flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl">check_circle</span>
+        </div>
+        <div class="space-y-1">
+          <span id="resConfirmCode" class="inline-block px-3 py-1 rounded-lg bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 font-mono font-bold text-sm">RES-0001</span>
+          <h3 class="font-bold text-base text-on-surface dark:text-white">Solicitud de reserva registrada</h3>
+          <p class="text-xs text-on-surface-variant dark:text-slate-400">Un asesor verificará los datos y te contactará para confirmar la entrega en nuestra sede de Neiva. Ten a mano tu documento y licencia vigente.</p>
+        </div>
+        <button onclick="closeReserveModal()" class="w-full py-2.5 px-4 bg-primary text-on-primary font-semibold text-sm rounded-xl hover:bg-primary-container transition-colors">Volver al catálogo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+  <script>
+    let catalogVehicles = [];
+    let selectedCategory = 'ALL';
+    let activeVehicle = null;
+
+    function formatCOP(val) {
+      return '$ ' + Number(val).toLocaleString('es-CO') + ' COP';
+    }
+
+    function getRelativeDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-surface dark:bg-slate-900 border-success/40 text-on-surface dark:text-white',
+        error: 'bg-surface dark:bg-slate-900 border-error/50 text-error dark:text-red-300',
+        warning: 'bg-surface dark:bg-slate-900 border-warning/50 text-amber-900 dark:text-amber-200'
+      };
+      const icons = {
+        success: { name: 'check_circle', cls: 'text-success dark:text-emerald-400' },
+        error: { name: 'error', cls: 'text-error dark:text-red-400' },
+        warning: { name: 'warning', cls: 'text-warning dark:text-amber-400' }
+      };
+      const ic = icons[type] || icons.success;
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-[13px] font-medium ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span class="material-symbols-outlined text-lg shrink-0 mt-0.5 ${ic.cls}">${ic.name}</span><span class="flex-1 leading-snug">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 200ms ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.documentElement.classList.toggle('light', !isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#020617' : '#faf8ff';
+      localStorage.setItem('nrc_dark_mode', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function initThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary transition-colors'
+          : 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors';
+      });
+      renderCatalog();
+    }
+
+    function getSelectedDays() {
+      const s = new Date(document.getElementById('filterStartDate').value);
+      const e = new Date(document.getElementById('filterDueDate').value);
+      const diff = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? diff : 1;
+    }
+
+    function syncCatalogDates() {
+      const startInput = document.getElementById('filterStartDate');
+      const dueInput = document.getElementById('filterDueDate');
+      if (!startInput.value) return;
+      const s = new Date(startInput.value);
+      const minDue = new Date(s);
+      minDue.setDate(minDue.getDate() + 1);
+      const maxDue = new Date(s);
+      maxDue.setDate(maxDue.getDate() + 180);
+      dueInput.min = minDue.toISOString().split('T')[0];
+      dueInput.max = maxDue.toISOString().split('T')[0];
+      if (!dueInput.value || dueInput.value < dueInput.min) {
+        const defDue = new Date(s);
+        defDue.setDate(defDue.getDate() + 3);
+        dueInput.value = defDue.toISOString().split('T')[0];
+      }
+      renderCatalog();
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch('/api/public/vehicles');
+        catalogVehicles = await res.json();
+        renderCatalog();
+      } catch (err) {
+        showToast('No se pudo cargar el catálogo de vehículos.', 'error');
+      }
+    }
+
+    const VEHICLE_SPECS = {
+      ABC123: { seats: '5 puestos', trans: 'Manual',     fuel: 'Gasolina' },
+      KIA204: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
+      SUZ310: { seats: '5 puestos', trans: 'Manual',     fuel: 'Híbrido'  },
+      JKL012: { seats: '5 puestos', trans: 'Manual',     fuel: 'Gasolina' },
+      DEF456: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
+      NIS412: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
+      VWG520: { seats: '5 puestos', trans: 'Automático', fuel: 'Gasolina' },
+      TOY789: { seats: '5 puestos', trans: 'Manual 4x4', fuel: 'Diésel'   },
+      REN630: { seats: '5 puestos', trans: 'Manual 4x4', fuel: 'Gasolina' },
+      FOR715: { seats: '7 puestos', trans: 'Automático', fuel: 'Gasolina' },
+      GHI789: { seats: '4 puestos', trans: 'Automático', fuel: 'Gasolina' },
+      MER890: { seats: '5 puestos', trans: 'Automático', fuel: 'Híbrido'  }
+    };
+
+    function getVehicleSpecs(v) {
+      if (VEHICLE_SPECS[v.plate]) return VEHICLE_SPECS[v.plate];
+      const isAuto = v.type !== 'Económico';
+      return { seats: '5 puestos', trans: isAuto ? 'Automático' : 'Manual', fuel: 'Gasolina' };
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const q = (document.getElementById('catalogSearch').value || '').toLowerCase().trim();
+      const days = getSelectedDays();
+
+      const filtered = catalogVehicles.filter(v => {
+        const matchCat = selectedCategory === 'ALL' || v.type === selectedCategory;
+        const matchQ = v.brand.toLowerCase().includes(q) || v.model.toLowerCase().includes(q) || v.type.toLowerCase().includes(q) || v.plate.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('fleetCountBadge').textContent = `${filtered.length} vehículo(s) disponible(s)`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-surface dark:bg-slate-900 rounded-2xl border border-outline-variant/40 dark:border-slate-800 p-8 text-center text-sm text-on-surface-variant dark:text-slate-400">No encontramos vehículos disponibles con esos filtros.</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      filtered.forEach(v => {
+        const totalEst = days * v.rate + (v.surcharge || 0);
+        const specs = getVehicleSpecs(v);
+        const card = document.createElement('article');
+        card.className = 'bg-surface dark:bg-slate-900 rounded-2xl border border-outline-variant/40 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col';
+        card.innerHTML = `
+          <div class="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <img src="${v.imageUrl || '/img/abc123.jpg'}" alt="${v.brand} ${v.model}" class="w-full h-full object-cover" loading="lazy"/>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface/90 dark:bg-slate-900/90 text-primary dark:text-blue-400 border border-outline-variant/30 dark:border-slate-700 backdrop-blur-xs">${v.type}</span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-bold text-base text-on-surface dark:text-white leading-snug">${v.brand} ${v.model}</h2>
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-surface-container-low dark:bg-slate-800 text-on-surface-variant dark:text-slate-400 shrink-0">${v.plate}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-on-surface-variant dark:text-slate-400">
+                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">group</span>${specs.seats}</span>
+                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">settings</span>${specs.trans}</span>
+                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">ac_unit</span>A/C</span>
+                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary dark:text-blue-400">local_gas_station</span>${specs.fuel}</span>
+              </div>
+              <div class="tabular-nums pt-0.5">
+                <span class="text-lg font-extrabold text-primary dark:text-blue-400">${formatCOP(v.rate)}</span>
+                <span class="text-xs text-on-surface-variant dark:text-slate-400"> / día</span>
+              </div>
+              ${v.surcharge > 0 ? `<p class="text-[11px] text-on-surface-variant dark:text-slate-400 tabular-nums">Incluye recargo gama alta: ${formatCOP(v.surcharge)}</p>` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-outline-variant/30 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between text-xs tabular-nums">
+                <span class="text-on-surface-variant dark:text-slate-400">Estimado (${days} día${days > 1 ? 's' : ''}):</span>
+                <strong class="text-on-surface dark:text-white font-bold">${formatCOP(totalEst)}</strong>
+              </div>
+              <button onclick="openReserveModal('${v.plate}')" class="w-full py-2.5 px-4 bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-semibold text-[13px] rounded-xl shadow-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                Reservar este auto
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openReserveModal(plate) {
+      const v = catalogVehicles.find(x => x.plate === plate);
+      if (!v) return;
+      activeVehicle = v;
+
+      document.getElementById('reserveFormView').classList.remove('hidden');
+      document.getElementById('reserveSuccessView').classList.add('hidden');
+      document.getElementById('resPlate').value = v.plate;
+      document.getElementById('resVehicleImg').src = v.imageUrl || '/img/abc123.jpg';
+      document.getElementById('resVehicleImg').alt = `${v.brand} ${v.model}`;
+      document.getElementById('resVehicleType').textContent = v.type;
+      document.getElementById('resVehicleTitle').textContent = `${v.brand} ${v.model} (${v.plate})`;
+      document.getElementById('resVehicleRate').textContent = `${formatCOP(v.rate)} / día`;
+
+      const today = getRelativeDate(0);
+      const maxStart = getRelativeDate(30);
+      const resStart = document.getElementById('resStartDate');
+      resStart.min = today;
+      resStart.max = maxStart;
+      resStart.value = document.getElementById('filterStartDate').value || today;
+
+      const resDue = document.getElementById('resDueDate');
+      resDue.value = document.getElementById('filterDueDate').value || getRelativeDate(3);
+      syncModalDates();
+
+      document.getElementById('modalReserve').classList.remove('hidden');
+    }
+
+    function syncModalDates() {
+      const sVal = document.getElementById('resStartDate').value;
+      if (!sVal) return;
+      const s = new Date(sVal);
+      const minDue = new Date(s);
+      minDue.setDate(minDue.getDate() + 1);
+      const maxDue = new Date(s);
+      maxDue.setDate(maxDue.getDate() + 180);
+
+      const dInput = document.getElementById('resDueDate');
+      dInput.min = minDue.toISOString().split('T')[0];
+      dInput.max = maxDue.toISOString().split('T')[0];
+      if (!dInput.value || dInput.value < dInput.min) {
+        const defDue = new Date(s);
+        defDue.setDate(defDue.getDate() + 3);
+        dInput.value = defDue.toISOString().split('T')[0];
+      }
+      updateReserveSummary();
+    }
+
+    function updateReserveSummary() {
+      if (!activeVehicle) return;
+      const s = new Date(document.getElementById('resStartDate').value);
+      const e = new Date(document.getElementById('resDueDate').value);
+      let days = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
+      if (days <= 0 || isNaN(days)) days = 1;
+
+      const surcharge = activeVehicle.surcharge || 0;
+      const total = days * activeVehicle.rate + surcharge;
+      document.getElementById('resDays').textContent = `${days} día(s)`;
+      const sRow = document.getElementById('resSurchargeRow');
+      if (surcharge > 0) {
+        sRow.classList.remove('hidden');
+        document.getElementById('resSurchargeVal').textContent = formatCOP(surcharge);
+      } else {
+        sRow.classList.add('hidden');
+      }
+      document.getElementById('resTotalEst').textContent = formatCOP(total);
+    }
+
+    function closeReserveModal() {
+      document.getElementById('modalReserve').classList.add('hidden');
+    }
+
+    async function handleReserveSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitReserve');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      const payload = {
+        plate: document.getElementById('resPlate').value,
+        name: document.getElementById('resName').value.trim(),
+        docType: document.getElementById('resDocType').value,
+        document: document.getElementById('resDocNum').value.trim(),
+        phone: document.getElementById('resPhone').value.trim(),
+        startDate: document.getElementById('resStartDate').value,
+        dueDate: document.getElementById('resDueDate').value
+      };
+
+      try {
+        const res = await fetch('/api/public/reservations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'No se pudo registrar la reserva');
+
+        document.getElementById('resConfirmCode').textContent = data.code || ('RES-' + data.id);
+        document.getElementById('reserveFormView').classList.add('hidden');
+        document.getElementById('reserveSuccessView').classList.remove('hidden');
+        document.getElementById('formReserve').reset();
+        showToast('Solicitud de reserva enviada.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar reserva';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initThemeIcon();
+      const startInput = document.getElementById('filterStartDate');
+      startInput.min = getRelativeDate(0);
+      startInput.max = getRelativeDate(30);
+      startInput.value = getRelativeDate(0);
+      syncCatalogDates();
+      loadCatalog();
+    });
+  </script>
+</body>
+</html>

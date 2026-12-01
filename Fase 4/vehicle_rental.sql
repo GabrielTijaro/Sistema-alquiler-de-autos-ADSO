@@ -55,12 +55,31 @@ CREATE TABLE vehicles (
     vehicle_type_id  INT           NOT NULL,
     daily_rate       DECIMAL(10,2) NOT NULL,
     luxury_surcharge DECIMAL(10,2) NOT NULL DEFAULT 0,
+    image_url        VARCHAR(255)  NOT NULL DEFAULT '/img/abc123.jpg',
     status           VARCHAR(20)   NOT NULL DEFAULT 'AVAILABLE',
     CONSTRAINT fk_vehicles_company      FOREIGN KEY (company_id)      REFERENCES companies (id),
     CONSTRAINT fk_vehicles_vehicle_type FOREIGN KEY (vehicle_type_id) REFERENCES vehicle_types (id),
     CONSTRAINT ck_vehicles_status   CHECK (status IN ('AVAILABLE', 'RENTED', 'INACTIVE')),
     CONSTRAINT ck_vehicles_rate_positive CHECK (daily_rate > 0),
     CONSTRAINT ck_vehicles_surcharge_non_neg CHECK (luxury_surcharge >= 0)
+);
+
+
+CREATE TABLE reservations (
+    id                INT AUTO_INCREMENT PRIMARY KEY,
+    vehicle_plate     VARCHAR(10)  NOT NULL,
+    customer_name     VARCHAR(100) NOT NULL,
+    doc_type          VARCHAR(15)  NOT NULL DEFAULT 'CC',
+    customer_document VARCHAR(20)  NOT NULL,
+    customer_phone    VARCHAR(25)  NOT NULL,
+    start_date        DATE         NOT NULL,
+    due_date          DATE         NOT NULL,
+    status            VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+    created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reservations_vehicle  FOREIGN KEY (vehicle_plate) REFERENCES vehicles (plate),
+    CONSTRAINT ck_reservations_doc_type CHECK (doc_type IN ('CC', 'CE', 'PASAPORTE', 'DNI')),
+    CONSTRAINT ck_reservations_status   CHECK (status IN ('PENDING', 'CONFIRMED', 'CANCELLED')),
+    CONSTRAINT ck_reservations_min_days CHECK (DATEDIFF(due_date, start_date) >= 1)
 );
 
 
@@ -146,12 +165,19 @@ INSERT INTO vehicle_types (name) VALUES
 ('Camioneta / SUV'),
 ('Gama alta / Lujo');
 
-INSERT INTO vehicles (plate, company_id, brand, model, vehicle_type_id, daily_rate, luxury_surcharge, status) VALUES
-('ABC123', 1, 'Chevrolet', 'Spark GT',         1, 90000.00,  0.00,      'AVAILABLE'),
-('DEF456', 1, 'Mazda',     'CX-30 Touring',    2, 150000.00, 0.00,      'AVAILABLE'),
-('GHI789', 1, 'BMW',       'Serie 4 Gran Coupé', 4, 350000.00, 100000.00, 'AVAILABLE'),
-('JKL012', 1, 'Renault',   'Logan Zen',        1, 85000.00,  0.00,      'RENTED'),
-('TOY789', 1, 'Toyota',    'Hilux 4x4 Diesel', 3, 280000.00, 0.00,      'AVAILABLE');
+INSERT INTO vehicles (plate, company_id, brand, model, vehicle_type_id, daily_rate, luxury_surcharge, image_url, status) VALUES
+('ABC123', 1, 'Chevrolet',     'Spark GT',            1, 90000.00,  0.00,      '/img/abc123.jpg', 'AVAILABLE'),
+('JKL012', 1, 'Renault',       'Logan Zen',           1, 85000.00,  0.00,      '/img/jkl012.jpg', 'RENTED'),
+('KIA204', 1, 'Kia',           'Picanto Zenith',      1, 95000.00,  0.00,      '/img/kia204.jpg', 'AVAILABLE'),
+('SUZ310', 1, 'Suzuki',        'Swift Hybrid',        1, 105000.00, 0.00,      '/img/suz310.jpg', 'AVAILABLE'),
+('DEF456', 1, 'Mazda',         'CX-30 Touring',       2, 150000.00, 0.00,      '/img/def456.jpg', 'AVAILABLE'),
+('NIS412', 1, 'Nissan',        'Versa Advance',       2, 135000.00, 0.00,      '/img/nis412.jpg', 'AVAILABLE'),
+('VWG520', 1, 'Volkswagen',    'Jetta Comfortline',   2, 165000.00, 0.00,      '/img/vwg520.jpg', 'AVAILABLE'),
+('TOY789', 1, 'Toyota',        'Hilux 4x4 Diesel',    3, 280000.00, 0.00,      '/img/toy789.jpg', 'AVAILABLE'),
+('REN630', 1, 'Renault',       'Duster Oroch 4x4',    3, 220000.00, 0.00,      '/img/ren630.jpg', 'AVAILABLE'),
+('FOR715', 1, 'Ford',          'Explorer XLT',        3, 310000.00, 0.00,      '/img/for715.jpg', 'AVAILABLE'),
+('GHI789', 1, 'BMW',           'Serie 4 Gran Coupé',  4, 350000.00, 100000.00, '/img/ghi789.jpg', 'AVAILABLE'),
+('MER890', 1, 'Mercedes-Benz', 'Clase C 200',         4, 380000.00, 100000.00, '/img/mer890.jpg', 'AVAILABLE');
 
 INSERT INTO customers (document_number, doc_type, full_name, country, phone, license_number, license_expiry, address) VALUES
 ('1075634521', 'CC',        'Andrés Felipe Cuellar', 'Colombia', '+57 3124567890', 'LIC-1075634', DATE_ADD(CURDATE(), INTERVAL 365 DAY), 'Cra 5 # 10-20, Neiva'),

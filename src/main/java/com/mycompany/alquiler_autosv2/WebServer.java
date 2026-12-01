@@ -30,9 +30,12 @@ import java.util.regex.Pattern;
 public final class WebServer {
 
     private static final int DEFAULT_PORT = 8080;
-    private static final Path FRONTEND_PATH = Paths.get("Fase 6-Programa Funcional", "index.html");
+    private static final Path CATALOG_PATH = Paths.get("Fase 6-Programa Funcional", "catalogo.html");
+    private static final Path PANEL_PATH = Paths.get("Fase 6-Programa Funcional", "index.html");
+    private static final Path IMG_DIR = Paths.get("Fase 6-Programa Funcional", "img");
     private static final double DAILY_PENALTY_COP = 50000.0;
     private static final int MAX_LOGIN_ATTEMPTS = 5;
+    private static final int MAX_PUBLIC_RESERVATIONS = 5;
     private static final long LOGIN_WINDOW_MS = 60_000L;
 
     private record SessionUser(int id, String username, String name, String role) {
@@ -55,6 +58,7 @@ public final class WebServer {
 
     private static final Map<String, SessionUser> SESSIONS = new ConcurrentHashMap<>();
     private static final Map<String, LoginAttempt> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
+    private static final Map<String, LoginAttempt> RESERVATION_ATTEMPTS = new ConcurrentHashMap<>();
 
     public static void main(String[] args) throws Exception {
         int port = DEFAULT_PORT;
@@ -69,6 +73,11 @@ public final class WebServer {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", WebServer::handleRoot);
+        server.createContext("/img/", WebServer::handleImage);
+        server.createContext("/api/public/vehicles", WebServer::handlePublicVehicles);
+        server.createContext("/api/public/reservations", WebServer::handlePublicReservations);
+        server.createContext("/api/reservations", WebServer::handleReservations);
+        server.createContext("/api/reservations/status", WebServer::handleReservationStatus);
         server.createContext("/api/login", WebServer::handleLogin);
         server.createContext("/api/me", WebServer::handleMe);
         server.createContext("/api/logout", WebServer::handleLogout);
@@ -83,8 +92,9 @@ public final class WebServer {
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();
         System.out.println("=============================================================");
-        System.out.println("  Alquiler de autos - Servidor Fase 6 (Java 17 + MySQL)");
-        System.out.println("  Abre en tu navegador: http://localhost:" + port);
+        System.out.println("  Alquiler de autos - Vitrina y Panel (Java 17 + MySQL)");
+        System.out.println("  Catálogo público: http://localhost:" + port + "/");
+        System.out.println("  Panel empleados:  http://localhost:" + port + "/panel");
         System.out.println("=============================================================");
     }
 
@@ -94,21 +104,54 @@ public final class WebServer {
             return;
         }
         String path = ex.getRequestURI().getPath();
-        if (!"/".equals(path) && !"/index.html".equals(path)) {
+        Path target;
+        if ("/".equals(path) || "/catalogo".equals(path) || "/catalogo.html".equals(path)) {
+            target = CATALOG_PATH;
+        } else if ("/panel".equals(path) || "/index.html".equals(path)) {
+            target = PANEL_PATH;
+        } else {
             sendJson(ex, 404, "{\"error\":\"Ruta no encontrada\"}");
             return;
         }
-        if (!Files.exists(FRONTEND_PATH)) {
-            sendText(ex, 404, "No se encontró " + FRONTEND_PATH);
+        if (!Files.exists(target)) {
+            sendText(ex, 404, "No se encontró " + target);
             return;
         }
-        byte[] html = Files.readAllBytes(FRONTEND_PATH);
+        byte[] html = Files.readAllBytes(target);
         Headers h = ex.getResponseHeaders();
         h.set("Content-Type", "text/html; charset=utf-8");
         h.set("Cache-Control", "no-store");
         ex.sendResponseHeaders(200, html.length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(html);
+        }
+    }
+
+    private static void handleImage(HttpExchange ex) throws IOException {
+        if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendText(ex, 405, "Método no permitido");
+            return;
+        }
+        String path = ex.getRequestURI().getPath();
+        String fileName = path.substring("/img/".length());
+        if (!fileName.matches("^[a-zA-Z0-9._-]+$")) {
+            sendText(ex, 400, "Nombre de archivo inválido");
+            return;
+        }
+        Path imgPath = IMG_DIR.resolve(fileName).normalize();
+        if (!imgPath.startsWith(IMG_DIR) || !Files.exists(imgPath)) {
+            sendText(ex, 404, "Imagen no encontrada");
+            return;
+        }
+        String lower = fileName.toLowerCase();
+        String contentType = lower.endsWith(".png") ? "image/png" : lower.endsWith(".webp") ? "image/webp" : "image/jpeg";
+        byte[] bytes = Files.readAllBytes(imgPath);
+        Headers h = ex.getResponseHeaders();
+        h.set("Content-Type", contentType);
+        h.set("Cache-Control", "public, max-age=3600");
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = ex.getResponseBody()) {
+            os.write(bytes);
         }
     }
 
@@ -256,17 +299,178 @@ public final class WebServer {
         return null;
     }
 
+    private static void handlePublicVehicles(HttpExchange ex) throws IOException {
+        if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
+            return;
+        }
+        try (Connection conn = Database.getConnection()) {
+            sendJson(ex, 200, fetchPublicVehiclesJson(conn));
+        } catch (SQLException e) {
+            sendJson(ex, 500, "{\"error\":" + q("Error consultando catálogo: " + e.getMessage()) + "}");
+        }
+    }
+
+    private static void handlePublicReservations(HttpExchange ex) throws IOException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
+            return;
+        }
+        String clientIp = getClientIp(ex);
+        if (isAttemptLimited(RESERVATION_ATTEMPTS, clientIp, MAX_PUBLIC_RESERVATIONS)) {
+            sendJson(ex, 429, "{\"error\":\"Demasiadas solicitudes seguidas. Intente en un minuto.\"}");
+            return;
+        }
+
+        Map<String, String> body = parseFlatJson(readBody(ex));
+        String plate = body.getOrDefault("plate", "").trim().toUpperCase();
+        String name = body.getOrDefault("name", "").trim();
+        String docType = body.getOrDefault("docType", "CC").trim().toUpperCase();
+        String docNum = body.getOrDefault("document", "").trim();
+        String phone = body.getOrDefault("phone", "").trim();
+        String startStr = body.getOrDefault("startDate", "").trim();
+        String dueStr = body.getOrDefault("dueDate", "").trim();
+
+        if (plate.isEmpty() || name.isEmpty() || docNum.length() < 5 || phone.length() < 7 || startStr.isEmpty() || dueStr.isEmpty()) {
+            sendJson(ex, 400, "{\"error\":\"Complete todos los datos obligatorios para solicitar la reserva.\"}");
+            return;
+        }
+
+        LocalDate today = LocalDate.now();
+        LocalDate start = LocalDate.parse(startStr);
+        LocalDate due = LocalDate.parse(dueStr);
+        long days = ChronoUnit.DAYS.between(start, due);
+        if (start.isBefore(today) || start.isAfter(today.plusDays(30)) || days < 1 || days > 180) {
+            sendJson(ex, 400, "{\"error\":\"Rango de fechas inválido (recogida entre hoy y 30 días, duración de 1 a 180 días).\"}");
+            return;
+        }
+
+        recordAttempt(RESERVATION_ATTEMPTS, clientIp);
+
+        try (Connection conn = Database.getConnection()) {
+            try (PreparedStatement psV = conn.prepareStatement("SELECT status FROM vehicles WHERE plate = ?")) {
+                psV.setString(1, plate);
+                try (ResultSet rsV = psV.executeQuery()) {
+                    if (!rsV.next() || !"AVAILABLE".equals(rsV.getString("status"))) {
+                        sendJson(ex, 409, "{\"error\":\"Este vehículo no está disponible para reserva web en este momento.\"}");
+                        return;
+                    }
+                }
+            }
+
+            String overlapSql = "SELECT id FROM reservations WHERE vehicle_plate = ? AND status IN ('PENDING', 'CONFIRMED') AND NOT (due_date <= ? OR start_date >= ?)";
+            try (PreparedStatement psO = conn.prepareStatement(overlapSql)) {
+                psO.setString(1, plate);
+                psO.setDate(2, Date.valueOf(start));
+                psO.setDate(3, Date.valueOf(due));
+                try (ResultSet rsO = psO.executeQuery()) {
+                    if (rsO.next()) {
+                        sendJson(ex, 409, "{\"error\":\"Ya existe una reserva activa para ese vehículo en las fechas elegidas.\"}");
+                        return;
+                    }
+                }
+            }
+
+            String insSql = "INSERT INTO reservations (vehicle_plate, customer_name, doc_type, customer_document, customer_phone, start_date, due_date, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING')";
+            int newId;
+            try (PreparedStatement psI = conn.prepareStatement(insSql, Statement.RETURN_GENERATED_KEYS)) {
+                psI.setString(1, plate);
+                psI.setString(2, name);
+                psI.setString(3, docType);
+                psI.setString(4, docNum);
+                psI.setString(5, phone);
+                psI.setDate(6, Date.valueOf(start));
+                psI.setDate(7, Date.valueOf(due));
+                psI.executeUpdate();
+                try (ResultSet keys = psI.getGeneratedKeys()) {
+                    keys.next();
+                    newId = keys.getInt(1);
+                }
+            }
+
+            String code = String.format("RES-%04d", newId);
+            sendJson(ex, 201, "{\"ok\":true,\"id\":" + newId + ",\"code\":" + q(code) + "}");
+        } catch (SQLException e) {
+            sendJson(ex, 500, "{\"error\":" + q(e.getMessage()) + "}");
+        }
+    }
+
+    private static void handleReservations(HttpExchange ex) throws IOException {
+        if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
+            return;
+        }
+        if (requireRole(ex, "ADMIN", "EMPLOYEE") == null) return;
+        try (Connection conn = Database.getConnection()) {
+            sendJson(ex, 200, fetchReservationsJson(conn));
+        } catch (SQLException e) {
+            sendJson(ex, 500, "{\"error\":" + q(e.getMessage()) + "}");
+        }
+    }
+
+    private static void handleReservationStatus(HttpExchange ex) throws IOException {
+        if (!"POST".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
+            return;
+        }
+        if (requireRole(ex, "ADMIN", "EMPLOYEE") == null) return;
+        Map<String, String> body = parseFlatJson(readBody(ex));
+        int id = (int) parseDouble(body.get("id"), 0);
+        String status = body.getOrDefault("status", "").trim().toUpperCase();
+        if (id <= 0 || (!"CONFIRMED".equals(status) && !"CANCELLED".equals(status))) {
+            sendJson(ex, 400, "{\"error\":\"ID o estado inválido\"}");
+            return;
+        }
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement("UPDATE reservations SET status = ? WHERE id = ?")) {
+            ps.setString(1, status);
+            ps.setInt(2, id);
+            if (ps.executeUpdate() == 0) {
+                sendJson(ex, 404, "{\"error\":\"Reserva no encontrada\"}");
+            } else {
+                sendJson(ex, 200, "{\"ok\":true}");
+            }
+        } catch (SQLException e) {
+            sendJson(ex, 500, "{\"error\":" + q(e.getMessage()) + "}");
+        }
+    }
+
+    private static boolean isAttemptLimited(Map<String, LoginAttempt> map, String ip, int max) {
+        LoginAttempt attempt = map.get(ip);
+        if (attempt == null) return false;
+        long now = System.currentTimeMillis();
+        if (now - attempt.windowStart > LOGIN_WINDOW_MS) {
+            map.remove(ip);
+            return false;
+        }
+        return attempt.count >= max;
+    }
+
+    private static void recordAttempt(Map<String, LoginAttempt> map, String ip) {
+        long now = System.currentTimeMillis();
+        map.compute(ip, (k, existing) -> {
+            if (existing == null || now - existing.windowStart > LOGIN_WINDOW_MS) {
+                return new LoginAttempt(1, now);
+            }
+            existing.count++;
+            return existing;
+        });
+    }
+
     private static void handleState(HttpExchange ex) throws IOException {
         if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
-        if (requireRole(ex) == null) return;
+        SessionUser user = requireRole(ex);
+        if (user == null) return;
+        boolean canSeeReservations = "ADMIN".equalsIgnoreCase(user.role()) || "EMPLOYEE".equalsIgnoreCase(user.role());
         try (Connection conn = Database.getConnection()) {
             StringBuilder sb = new StringBuilder();
             sb.append("{\"vehicles\":").append(fetchVehiclesJson(conn));
             sb.append(",\"customers\":").append(fetchCustomersJson(conn));
             sb.append(",\"rentals\":").append(fetchRentalsJson(conn));
+            sb.append(",\"reservations\":").append(canSeeReservations ? fetchReservationsJson(conn) : "[]");
             sb.append("}");
             sendJson(ex, 200, sb.toString());
         } catch (SQLException e) {
@@ -657,7 +861,7 @@ public final class WebServer {
     }
 
     private static String fetchVehiclesJson(Connection conn) throws SQLException {
-        String sql = "SELECT v.plate, v.brand, v.model, vt.name AS type_name, v.daily_rate, v.luxury_surcharge, v.status "
+        String sql = "SELECT v.plate, v.brand, v.model, vt.name AS type_name, v.daily_rate, v.luxury_surcharge, v.image_url, v.status "
                    + "FROM vehicles v JOIN vehicle_types vt ON v.vehicle_type_id = vt.id ORDER BY v.plate";
         StringBuilder sb = new StringBuilder("[");
         try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -672,6 +876,57 @@ public final class WebServer {
                   .append("\"type\":").append(q(rs.getString("type_name"))).append(",")
                   .append("\"rate\":").append(rs.getLong("daily_rate")).append(",")
                   .append("\"surcharge\":").append(rs.getLong("luxury_surcharge")).append(",")
+                  .append("\"imageUrl\":").append(q(rs.getString("image_url"))).append(",")
+                  .append("\"status\":").append(q(rs.getString("status")))
+                  .append("}");
+            }
+        }
+        return sb.append("]").toString();
+    }
+
+    private static String fetchPublicVehiclesJson(Connection conn) throws SQLException {
+        String sql = "SELECT v.plate, v.brand, v.model, vt.name AS type_name, v.daily_rate, v.luxury_surcharge, v.image_url "
+                   + "FROM vehicles v JOIN vehicle_types vt ON v.vehicle_type_id = vt.id WHERE v.status = 'AVAILABLE' ORDER BY v.daily_rate ASC";
+        StringBuilder sb = new StringBuilder("[");
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            boolean first = true;
+            while (rs.next()) {
+                if (!first) sb.append(",");
+                first = false;
+                sb.append("{")
+                  .append("\"plate\":").append(q(rs.getString("plate"))).append(",")
+                  .append("\"brand\":").append(q(rs.getString("brand"))).append(",")
+                  .append("\"model\":").append(q(rs.getString("model"))).append(",")
+                  .append("\"type\":").append(q(rs.getString("type_name"))).append(",")
+                  .append("\"rate\":").append(rs.getLong("daily_rate")).append(",")
+                  .append("\"surcharge\":").append(rs.getLong("luxury_surcharge")).append(",")
+                  .append("\"imageUrl\":").append(q(rs.getString("image_url")))
+                  .append("}");
+            }
+        }
+        return sb.append("]").toString();
+    }
+
+    private static String fetchReservationsJson(Connection conn) throws SQLException {
+        String sql = "SELECT res.id, res.vehicle_plate, v.brand, v.model, res.customer_name, res.doc_type, res.customer_document, res.customer_phone, "
+                   + "res.start_date, res.due_date, res.status "
+                   + "FROM reservations res JOIN vehicles v ON v.plate = res.vehicle_plate ORDER BY res.id DESC";
+        StringBuilder sb = new StringBuilder("[");
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            boolean first = true;
+            while (rs.next()) {
+                if (!first) sb.append(",");
+                first = false;
+                sb.append("{")
+                  .append("\"id\":").append(rs.getInt("id")).append(",")
+                  .append("\"plate\":").append(q(rs.getString("vehicle_plate"))).append(",")
+                  .append("\"vehicle\":").append(q(rs.getString("brand") + " " + rs.getString("model"))).append(",")
+                  .append("\"customerName\":").append(q(rs.getString("customer_name"))).append(",")
+                  .append("\"docType\":").append(q(rs.getString("doc_type"))).append(",")
+                  .append("\"document\":").append(q(rs.getString("customer_document"))).append(",")
+                  .append("\"phone\":").append(q(rs.getString("customer_phone"))).append(",")
+                  .append("\"startDate\":").append(q(rs.getDate("start_date").toString())).append(",")
+                  .append("\"dueDate\":").append(q(rs.getDate("due_date").toString())).append(",")
                   .append("\"status\":").append(q(rs.getString("status")))
                   .append("}");
             }
