@@ -30,9 +30,10 @@ import java.util.regex.Pattern;
 public final class WebServer {
 
     private static final int DEFAULT_PORT = 8080;
-    private static final Path CATALOG_PATH = Paths.get("Fase 6-Programa Funcional", "catalogo.html");
-    private static final Path PANEL_PATH = Paths.get("Fase 6-Programa Funcional", "index.html");
-    private static final Path IMG_DIR = Paths.get("Fase 6-Programa Funcional", "img");
+    private static final Path STATIC_DIR = resolveStaticDir();
+    private static final Path CATALOG_PATH = STATIC_DIR.resolve("catalogo.html");
+    private static final Path PANEL_PATH = STATIC_DIR.resolve("index.html");
+    private static final Path IMG_DIR = STATIC_DIR.resolve("img");
     private static final double DAILY_PENALTY_COP = 50000.0;
     private static final int MAX_LOGIN_ATTEMPTS = 5;
     private static final int MAX_PUBLIC_RESERVATIONS = 5;
@@ -60,9 +61,28 @@ public final class WebServer {
     private static final Map<String, LoginAttempt> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
     private static final Map<String, LoginAttempt> RESERVATION_ATTEMPTS = new ConcurrentHashMap<>();
 
+    private static Path resolveStaticDir() {
+        String customDir = Database.env("FRONTEND_DIR");
+        if (customDir != null) {
+            Path p = Paths.get(customDir);
+            if (Files.isDirectory(p)) {
+                return p;
+            }
+        }
+        Path local = Paths.get("Fase 6-Programa Funcional");
+        if (Files.isDirectory(local)) {
+            return local;
+        }
+        Path parent = Paths.get("..", "Fase 6-Programa Funcional");
+        if (Files.isDirectory(parent)) {
+            return parent;
+        }
+        return local;
+    }
+
     public static void main(String[] args) throws Exception {
         int port = DEFAULT_PORT;
-        String envPort = System.getenv("PORT");
+        String envPort = Database.env("PORT");
         if (envPort != null && !envPort.isBlank()) {
             port = Integer.parseInt(envPort.trim());
         }
@@ -175,17 +195,24 @@ public final class WebServer {
             return;
         }
 
-        String hash = Database.sha256(password);
-        String sql = "SELECT id, full_name, username, role FROM users WHERE LOWER(username) = LOWER(?) AND password_hash = ?";
+        String sql = "SELECT id, full_name, username, role, password_hash FROM users WHERE LOWER(username) = LOWER(?)";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
-            ps.setString(2, hash);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
+                if (rs.next() && Database.verifyPassword(password, rs.getString("password_hash"))) {
+                    int userId = rs.getInt("id");
+                    String storedHash = rs.getString("password_hash");
+                    if (Database.needsRehash(storedHash)) {
+                        try (PreparedStatement up = conn.prepareStatement("UPDATE users SET password_hash = ? WHERE id = ?")) {
+                            up.setString(1, Database.hashPassword(password));
+                            up.setInt(2, userId);
+                            up.executeUpdate();
+                        }
+                    }
                     clearLoginAttempts(clientIp);
                     SessionUser user = new SessionUser(
-                        rs.getInt("id"),
+                        userId,
                         rs.getString("username"),
                         rs.getString("full_name"),
                         rs.getString("role")
@@ -619,6 +646,14 @@ public final class WebServer {
         }
     }
 
+    private static Vehicle buildVehicle(String plate, String brand, String model, double dailyRate, double surcharge, String status) {
+        Vehicle v = surcharge > 0
+            ? new LuxuryVehicle(plate, brand, model, dailyRate, surcharge)
+            : new Vehicle(plate, brand, model, dailyRate);
+        v.setStatus(status);
+        return v;
+    }
+
     private static void handleRentals(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod().toUpperCase();
         if ("GET".equals(method)) {
@@ -677,8 +712,8 @@ public final class WebServer {
                     }
                 }
 
-                double dailyRate;
-                try (PreparedStatement psV = conn.prepareStatement("SELECT daily_rate, status FROM vehicles WHERE plate = ? FOR UPDATE")) {
+                Vehicle vehicle;
+                try (PreparedStatement psV = conn.prepareStatement("SELECT brand, model, daily_rate, luxury_surcharge, status FROM vehicles WHERE plate = ? FOR UPDATE")) {
                     psV.setString(1, plate);
                     try (ResultSet rsV = psV.executeQuery()) {
                         if (!rsV.next()) {
@@ -686,21 +721,29 @@ public final class WebServer {
                             sendJson(ex, 404, "{\"error\":\"Vehículo no encontrado\"}");
                             return;
                         }
-                        if (!"AVAILABLE".equals(rsV.getString("status"))) {
+                        vehicle = buildVehicle(
+                            plate,
+                            rsV.getString("brand"),
+                            rsV.getString("model"),
+                            rsV.getDouble("daily_rate"),
+                            rsV.getDouble("luxury_surcharge"),
+                            rsV.getString("status")
+                        );
+                        if (!vehicle.isAvailable()) {
                             conn.rollback();
                             sendJson(ex, 409, "{\"error\":\"El vehículo no está disponible\"}");
                             return;
                         }
-                        dailyRate = rsV.getDouble("daily_rate");
                     }
                 }
 
+                Rental rental = new Rental(0, vehicle, new Customer(customerId, customerId, "", ""), start, due, operator.name());
                 int newId;
                 String insertSql = "INSERT INTO rentals (start_date, due_date, return_date, daily_rate, user_id, vehicle_plate, customer_document) VALUES (?, ?, NULL, ?, ?, ?, ?)";
                 try (PreparedStatement psR = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
                     psR.setDate(1, Date.valueOf(start));
                     psR.setDate(2, Date.valueOf(due));
-                    psR.setDouble(3, dailyRate);
+                    psR.setDouble(3, rental.getDailyRate());
                     psR.setInt(4, userId);
                     psR.setString(5, plate);
                     psR.setString(6, customerId);
@@ -789,9 +832,10 @@ public final class WebServer {
                 String plate;
                 LocalDate startDate;
                 LocalDate dueDate;
-                double surcharge = 0;
+                Rental rental;
 
-                String qSql = "SELECT r.vehicle_plate, r.start_date, r.due_date, r.return_date, v.luxury_surcharge "
+                String qSql = "SELECT r.vehicle_plate, v.brand, v.model, r.daily_rate, v.luxury_surcharge, v.status, "
+                            + "r.start_date, r.due_date, r.return_date, r.customer_document "
                             + "FROM rentals r JOIN vehicles v ON v.plate = r.vehicle_plate WHERE r.id = ? FOR UPDATE";
                 try (PreparedStatement ps = conn.prepareStatement(qSql)) {
                     ps.setInt(1, rentalId);
@@ -809,7 +853,16 @@ public final class WebServer {
                         plate = rs.getString("vehicle_plate");
                         startDate = rs.getDate("start_date").toLocalDate();
                         dueDate = rs.getDate("due_date").toLocalDate();
-                        surcharge = rs.getDouble("luxury_surcharge");
+                        Vehicle vehicle = buildVehicle(
+                            plate,
+                            rs.getString("brand"),
+                            rs.getString("model"),
+                            rs.getDouble("daily_rate"),
+                            rs.getDouble("luxury_surcharge"),
+                            rs.getString("status")
+                        );
+                        String customerDoc = rs.getString("customer_document");
+                        rental = new Rental(rentalId, vehicle, new Customer(customerDoc, customerDoc, "", ""), startDate, dueDate, "");
                     }
                 }
 
@@ -819,18 +872,22 @@ public final class WebServer {
                     return;
                 }
 
+                long overdueDays = rental.calculateOverdueDays(returnDate);
+                rental.registerReturn(returnDate);
+
                 try (PreparedStatement updR = conn.prepareStatement("UPDATE rentals SET return_date = ? WHERE id = ?")) {
                     updR.setDate(1, Date.valueOf(returnDate));
                     updR.setInt(2, rentalId);
                     updR.executeUpdate();
                 }
 
-                try (PreparedStatement updV = conn.prepareStatement("UPDATE vehicles SET status = 'AVAILABLE' WHERE plate = ?")) {
-                    updV.setString(1, plate);
+                try (PreparedStatement updV = conn.prepareStatement("UPDATE vehicles SET status = ? WHERE plate = ?")) {
+                    updV.setString(1, rental.getVehicle().getStatus());
+                    updV.setString(2, plate);
                     updV.executeUpdate();
                 }
 
-                if (returnDate.isAfter(dueDate)) {
+                if (overdueDays > 0) {
                     try (PreparedStatement insP = conn.prepareStatement(
                         "INSERT INTO penalties (rental_id, daily_penalty_rate) VALUES (?, ?) ON DUPLICATE KEY UPDATE daily_penalty_rate = VALUES(daily_penalty_rate)"
                     )) {
@@ -845,7 +902,7 @@ public final class WebServer {
                 )) {
                     insI.setInt(1, rentalId);
                     insI.setDate(2, Date.valueOf(returnDate));
-                    insI.setDouble(3, surcharge);
+                    insI.setDouble(3, rental.getLuxurySurcharge());
                     insI.executeUpdate();
                 }
 

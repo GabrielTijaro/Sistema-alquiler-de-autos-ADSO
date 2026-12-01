@@ -8,8 +8,15 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
-        <exec.mainClass>com.mycompany.alquiler_autosv2.Alquiler_autosv2</exec.mainClass>
+        <exec.mainClass>com.mycompany.alquiler_autosv2.WebServer</exec.mainClass>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.7.0</version>
+        </dependency>
+    </dependencies>
     <build>
         <plugins>
             <plugin>
@@ -20,7 +27,7 @@
                     <archive>
                         <manifest>
                             <addClasspath>true</addClasspath>
-                            <mainClass>com.mycompany.alquiler_autosv2.Alquiler_autosv2</mainClass>
+                            <mainClass>com.mycompany.alquiler_autosv2.WebServer</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
