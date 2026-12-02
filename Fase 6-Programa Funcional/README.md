@@ -70,8 +70,8 @@ mvn compile exec:java
 O manualmente con `javac` y `java` (apuntando al conector `mysql-connector-j`):
 ```bash
 mkdir -p target/classes
-javac -d target/classes -cp ~/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar src/main/java/com/mycompany/alquiler_autosv2/*.java
-java -cp target/classes:~/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar com.mycompany.alquiler_autosv2.WebServer
+javac -d target/classes -cp "$HOME/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar" src/main/java/com/mycompany/alquiler_autosv2/*.java
+java -cp "target/classes:$HOME/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar" com.mycompany.alquiler_autosv2.WebServer
 ```
 
 Una vez iniciado, abre en tu navegador:
@@ -97,7 +97,7 @@ Una vez iniciado, abre en tu navegador:
 2. **Registrar un Nuevo Alquiler (`HU-06`):**
    * Ve a **Alquileres y Contratos**, selecciona un vehículo disponible, un cliente y las fechas para emitir el contrato.
 3. **Registrar Devolución con Mora y Factura (`HU-08`, `HU-09`, `HU-10`):**
-   * En un contrato con fecha vencida, haz clic en **"Recibir / Retorno"** para liquidar la mora ($50.000 COP/día) y generar la factura con IVA (19%) lista para imprimir o guardar en PDF.
+   * En un contrato con fecha vencida, haz clic en **"Recibir / Retorno"** para liquidar la mora ($50.000 COP/día) y generar la factura con desglose de base gravable e IVA incluido (19%) lista para imprimir o guardar en PDF.
 
 ---
 
@@ -114,7 +114,7 @@ Se utiliza `com.sun.net.httpserver.HttpServer` incluido en el JDK de Java 17 par
 ### Ejecutar pruebas unitarias del modelo
 ```bash
 mkdir -p target/test-classes
-javac -d target/classes -cp ~/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar src/main/java/com/mycompany/alquiler_autosv2/*.java
+javac -d target/classes -cp "$HOME/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar" src/main/java/com/mycompany/alquiler_autosv2/*.java
 javac -d target/test-classes -cp target/classes src/test/java/com/mycompany/alquiler_autosv2/RentalModelTest.java
 java -cp target/classes:target/test-classes com.mycompany.alquiler_autosv2.RentalModelTest
 ```
@@ -132,4 +132,4 @@ java -cp target/classes:target/test-classes com.mycompany.alquiler_autosv2.Renta
 | **Contratos** | `HU-06`, `HU-07` | `RF-04`, `RF-08` | `rentals` | Creación de contrato con fechas y extensión de días pactados. |
 | **Devoluciones** | `HU-08` | `RF-05` | `rentals.return_date` | Cierre de contrato y retorno del vehículo a `AVAILABLE`. |
 | **Penalizaciones**| `HU-09` | `RF-06` | `penalties` | Detección automática de mora y cobro de penalización ($50.000 COP/d). |
-| **Facturación** | `HU-10` | `RF-07` | `invoices`, `v_invoice_totals` | Liquidación con desglose de IVA 19% y formato de recibo formal. |
+| **Facturación** | `HU-10` | `RF-07` | `invoices`, `v_invoice_totals` | Liquidación con desglose de base gravable e IVA incluido (19%, tarifas con IVA). |
