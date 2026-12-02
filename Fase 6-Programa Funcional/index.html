@@ -834,12 +834,12 @@
 
         <div class="border-t-2 border-outline-variant/40 dark:border-slate-700 pt-2.5 space-y-1 text-xs">
           <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
-            <span>Subtotal:</span>
-            <span id="invSubtotalGross" class="font-medium text-on-surface dark:text-white">$ 450.000 COP</span>
+            <span>Base gravable (sin IVA):</span>
+            <span id="invSubtotalGross" class="font-medium text-on-surface dark:text-white">$ 378.151 COP</span>
           </div>
           <div class="flex justify-between text-on-surface-variant dark:text-slate-400">
-            <span>IVA discriminado (19% ref.):</span>
-            <span id="invIva" class="font-medium text-on-surface dark:text-white">$ 85.500 COP</span>
+            <span>IVA incluido (19%):</span>
+            <span id="invIva" class="font-medium text-on-surface dark:text-white">$ 71.849 COP</span>
           </div>
           <div class="flex justify-between text-base font-extrabold text-primary dark:text-blue-400 border-t border-outline-variant/30 dark:border-slate-800 pt-2">
             <span>Total liquidado:</span>
@@ -1815,9 +1815,10 @@
       }
 
       const grandTotal = subtotalDays + surcharge + penalty;
-      const iva = grandTotal * 0.19;
+      const baseGravable = Math.round(grandTotal / 1.19);
+      const iva = grandTotal - baseGravable;
 
-      document.getElementById('invSubtotalGross').textContent = formatCOP(grandTotal);
+      document.getElementById('invSubtotalGross').textContent = formatCOP(baseGravable);
       document.getElementById('invIva').textContent = formatCOP(iva);
       document.getElementById('invGrandTotal').textContent = formatCOP(grandTotal);
 
@@ -1837,6 +1838,7 @@
         surcharge,
         moraDays,
         penalty,
+        baseGravable,
         iva,
         grandTotal
       };
@@ -1952,13 +1954,13 @@
       doc.setTextColor(67, 70, 85);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
-      doc.text('Subtotal:', margin + 105, y);
+      doc.text('Base gravable (sin IVA):', margin + 96, y);
       doc.setTextColor(19, 27, 46);
-      doc.text(formatCOP(inv.grandTotal), pageW - margin - 3, y, { align: 'right' });
+      doc.text(formatCOP(inv.baseGravable), pageW - margin - 3, y, { align: 'right' });
 
       y += 7;
       doc.setTextColor(67, 70, 85);
-      doc.text('IVA discriminado (19% ref.):', margin + 105, y);
+      doc.text('IVA incluido (19%):', margin + 96, y);
       doc.setTextColor(19, 27, 46);
       doc.text(formatCOP(inv.iva), pageW - margin - 3, y, { align: 'right' });
 
