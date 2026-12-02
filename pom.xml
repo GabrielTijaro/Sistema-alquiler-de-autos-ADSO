@@ -32,6 +32,14 @@
                     </archive>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>com.mycompany.alquiler_autosv2.WebServer</mainClass>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
