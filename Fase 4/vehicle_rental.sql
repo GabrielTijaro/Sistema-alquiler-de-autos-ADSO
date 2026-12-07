@@ -91,7 +91,7 @@ CREATE TABLE rentals (
     daily_rate        DECIMAL(10,2) NOT NULL,     
     user_id           INT           NOT NULL,
     vehicle_plate     VARCHAR(10)   NOT NULL,
-    customer_document VARCHAR(15)   NOT NULL,
+    customer_document VARCHAR(20)   NOT NULL,
     
 
     active_plate      VARCHAR(10) GENERATED ALWAYS AS (IF(return_date IS NULL, vehicle_plate, NULL)) VIRTUAL,

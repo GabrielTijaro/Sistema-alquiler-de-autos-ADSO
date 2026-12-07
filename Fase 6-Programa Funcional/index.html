@@ -93,17 +93,20 @@
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Usuario</label>
+          <label for="loginUsername" class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Usuario</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">person</span>
-            <input type="text" id="loginUsername" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="ej. lmendez"/>
+            <input type="text" id="loginUsername" required maxlength="50" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="ej. lmendez"/>
           </div>
         </div>
         <div>
-          <label class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Contraseña</label>
+          <label for="loginPassword" class="block text-[13px] font-semibold text-on-surface dark:text-slate-300 mb-1">Contraseña</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">lock</span>
-            <input type="password" id="loginPassword" required class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="••••••••"/>
+            <input type="password" id="loginPassword" required maxlength="100" class="w-full pl-9 pr-10 py-2 text-sm rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="••••••••"/>
+            <button type="button" id="togglePasswordBtn" onclick="toggleLoginPassword()" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-on-surface-variant dark:text-slate-400 hover:text-primary dark:hover:text-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors flex items-center justify-center">
+              <span id="togglePasswordIcon" class="material-symbols-outlined text-lg leading-none">visibility</span>
+            </button>
           </div>
         </div>
         <div id="loginError" class="hidden p-2.5 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
@@ -123,7 +126,7 @@
 
   <div id="appShell" class="hidden min-h-screen flex flex-col">
 
-    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-xs z-30 md:hidden"></div>
+    <button type="button" id="sidebarBackdrop" aria-label="Cerrar menú lateral" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-xs z-30 md:hidden border-0 p-0 cursor-pointer"></button>
 
     <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-[260px] bg-surface dark:bg-slate-900 border-r border-outline-variant/40 dark:border-slate-800 flex flex-col z-40 transition-transform duration-200 -translate-x-full md:translate-x-0">
       <div class="h-16 px-4 flex items-center justify-between border-b border-outline-variant/30 dark:border-slate-800">
@@ -354,10 +357,10 @@
           <div class="bg-surface-container-low/70 dark:bg-slate-900/70 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-center justify-between">
             <div class="relative w-full sm:w-80">
               <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
-              <input type="text" id="fleetSearchInput" oninput="renderFleet()" placeholder="Buscar por placa, marca o modelo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+              <input type="text" id="fleetSearchInput" maxlength="100" aria-label="Buscar vehículos por placa, marca o modelo" oninput="renderFleet()" placeholder="Buscar por placa, marca o modelo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-[13px] text-on-surface-variant dark:text-slate-400 font-medium shrink-0">Estado:</span>
+              <label for="fleetStatusFilter" class="text-[13px] text-on-surface-variant dark:text-slate-400 font-medium shrink-0">Estado:</label>
               <select id="fleetStatusFilter" onchange="renderFleet()" class="w-full sm:w-auto px-3 py-2 text-[13px] rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary">
                 <option value="ALL">Todos los estados</option>
                 <option value="AVAILABLE">Disponibles</option>
@@ -405,7 +408,7 @@
           <div class="bg-surface-container-low/70 dark:bg-slate-900/70 p-3.5 rounded-xl border border-outline-variant/30 dark:border-slate-800">
             <div class="relative w-full sm:w-96">
               <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant dark:text-slate-400 text-lg">search</span>
-              <input type="text" id="customerSearchInput" oninput="renderCustomers()" placeholder="Buscar por documento o nombre completo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
+              <input type="text" id="customerSearchInput" maxlength="100" aria-label="Buscar clientes por documento o nombre completo" oninput="renderCustomers()" placeholder="Buscar por documento o nombre completo" class="w-full pl-9 pr-3 py-2 text-[13px] rounded-lg border border-outline-variant bg-surface dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary"/>
             </div>
           </div>
 
@@ -539,28 +542,28 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">directions_car</span>
           Registrar nuevo vehículo
         </h4>
-        <button onclick="closeModal('modalNewVehicle')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
+        <button type="button" aria-label="Cerrar modal de nuevo vehículo" onclick="closeModal('modalNewVehicle')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
       <form id="formNewVehicle" onsubmit="handleSaveVehicle(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Placa del vehículo</label>
-          <input type="text" id="vPlate" required maxlength="6" pattern="^[A-Za-z]{3}[0-9]{3}$" title="Debe contener 3 letras seguidas de 3 números (ej. ABC123)" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white uppercase focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. ABC123"/>
+          <label for="vPlate" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Placa del vehículo</label>
+          <input type="text" id="vPlate" required minlength="6" maxlength="6" pattern="^[A-Za-z]{3}[0-9]{3}$" title="Debe contener 3 letras seguidas de 3 números (ej. ABC123)" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white uppercase focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. ABC123"/>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Marca</label>
-            <input type="text" id="vBrand" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Chevrolet"/>
+            <label for="vBrand" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Marca</label>
+            <input type="text" id="vBrand" required minlength="2" maxlength="50" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Chevrolet"/>
           </div>
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Modelo / Año</label>
-            <input type="text" id="vModel" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Tracker 2024"/>
+            <label for="vModel" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Modelo / Año</label>
+            <input type="text" id="vModel" required minlength="1" maxlength="50" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Tracker 2024"/>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Gama / tipo</label>
+            <label for="vType" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Gama / tipo</label>
             <select id="vType" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none">
               <option value="Económico">Económico</option>
               <option value="Gama media">Gama media</option>
@@ -569,12 +572,12 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tarifa diaria (COP)</label>
+            <label for="vRate" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tarifa diaria (COP)</label>
             <input type="number" id="vRate" required min="50000" max="2500000" step="5000" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="120000"/>
           </div>
         </div>
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Recargo diario de lujo (si aplica)</label>
+          <label for="vSurcharge" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Recargo diario de lujo (si aplica)</label>
           <input type="number" id="vSurcharge" min="0" max="1000000" step="5000" value="0" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
         </div>
         <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
@@ -592,14 +595,14 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">person_add</span>
           Registrar nuevo cliente
         </h4>
-        <button onclick="closeModal('modalNewCustomer')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
+        <button type="button" aria-label="Cerrar modal de nuevo cliente" onclick="closeModal('modalNewCustomer')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
       <form id="formNewCustomer" onsubmit="handleSaveCustomer(event)" class="space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tipo de documento</label>
+            <label for="cDocType" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Tipo de documento</label>
             <select id="cDocType" onchange="updateDocValidation()" class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none">
               <option value="CC">Cédula de ciudadanía</option>
               <option value="CE">Cédula de extranjería</option>
@@ -608,25 +611,25 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Número de documento</label>
-            <input type="text" id="cDocument" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="1075634521"/>
+            <label for="cDocument" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Número de documento</label>
+            <input type="text" id="cDocument" required minlength="5" maxlength="20" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="1075634521"/>
           </div>
         </div>
 
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Nombre completo</label>
-          <input type="text" id="cName" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Andrés Felipe Cuellar"/>
+          <label for="cName" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Nombre completo</label>
+          <input type="text" id="cName" required minlength="3" maxlength="100" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="ej. Andrés Felipe Cuellar"/>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">País de residencia</label>
-            <input type="text" id="cCountry" required value="Colombia" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
+            <label for="cCountry" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">País de residencia</label>
+            <input type="text" id="cCountry" required minlength="2" maxlength="60" value="Colombia" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
           </div>
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Teléfono de contacto</label>
+            <label for="cPhone" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Teléfono de contacto</label>
             <div class="flex gap-2 w-full">
-              <select id="cPhonePrefix" class="w-28 shrink-0 px-2 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white text-[11px] focus:ring-2 focus:ring-primary focus:outline-none">
+              <select id="cPhonePrefix" aria-label="Indicativo de país" class="w-28 shrink-0 px-2 py-2 rounded-lg border border-outline-variant dark:border-slate-700 bg-surface dark:bg-slate-800 dark:text-white text-[11px] focus:ring-2 focus:ring-primary focus:outline-none">
                 <option value="+57">+57 (COL)</option>
                 <option value="+1">+1 (USA)</option>
                 <option value="+34">+34 (ESP)</option>
@@ -634,25 +637,25 @@
                 <option value="+54">+54 (ARG)</option>
                 <option value="+593">+593 (ECU)</option>
               </select>
-              <input type="tel" id="cPhone" required pattern="^[0-9]{7,12}$" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="3124567890"/>
+              <input type="tel" id="cPhone" required minlength="7" maxlength="12" pattern="^[0-9]{7,12}$" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="3124567890"/>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">N° Licencia de conducción</label>
-            <input type="text" id="cLicense" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="LIC-984321"/>
+            <label for="cLicense" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">N° Licencia de conducción</label>
+            <input type="text" id="cLicense" required minlength="4" maxlength="30" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="LIC-984321"/>
           </div>
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Vigencia de licencia</label>
+            <label for="cLicenseExpiry" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Vigencia de licencia</label>
             <input type="date" id="cLicenseExpiry" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
           </div>
         </div>
 
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Dirección de residencia</label>
-          <input type="text" id="cAddress" required class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="Cra 5 # 10-20, Neiva"/>
+          <label for="cAddress" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Dirección de residencia</label>
+          <input type="text" id="cAddress" required minlength="5" maxlength="150" class="w-full min-w-0 px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none" placeholder="Cra 5 # 10-20, Neiva"/>
         </div>
 
         <div class="grid grid-cols-2 gap-3 pt-3 border-t border-outline-variant/30 dark:border-slate-800">
@@ -670,13 +673,13 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">key</span>
           Registrar contrato de alquiler
         </h4>
-        <button onclick="closeModal('modalNewRental')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
+        <button type="button" aria-label="Cerrar modal de nuevo contrato" onclick="closeModal('modalNewRental')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
       <form id="formNewRental" onsubmit="handleSaveRental(event)" class="space-y-3.5 text-xs">
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300 flex items-center gap-1">
+          <label for="rVehicleSelect" class="block font-semibold mb-1 text-on-surface dark:text-slate-300 flex items-center gap-1">
             <span class="material-symbols-outlined text-xs text-primary dark:text-blue-400">directions_car</span>
             <span>Vehículo disponible</span>
           </label>
@@ -686,7 +689,7 @@
         </div>
 
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300 flex items-center gap-1">
+          <label for="rCustomerSelect" class="block font-semibold mb-1 text-on-surface dark:text-slate-300 flex items-center gap-1">
             <span class="material-symbols-outlined text-xs text-primary dark:text-blue-400">person</span>
             <span>Cliente arrendatario</span>
           </label>
@@ -697,12 +700,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de entrega (Inicio)</label>
+            <label for="rStartDate" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de entrega (Inicio)</label>
             <input type="date" id="rStartDate" onchange="syncDateBounds()" required class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
             <span class="text-[10px] text-on-surface-variant dark:text-slate-400">Máx. 30 días a futuro</span>
           </div>
           <div>
-            <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución (Fin)</label>
+            <label for="rDueDate" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución (Fin)</label>
             <input type="date" id="rDueDate" onchange="updateRentalCalc()" required class="w-full min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
             <span class="text-[10px] text-on-surface-variant dark:text-slate-400">Mínimo 1 día de alquiler</span>
           </div>
@@ -761,7 +764,7 @@
           <span class="material-symbols-outlined text-primary dark:text-blue-400">assignment_turned_in</span>
           Registrar devolución de vehículo
         </h4>
-        <button onclick="closeModal('modalReturn')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
+        <button type="button" aria-label="Cerrar modal de devolución" onclick="closeModal('modalReturn')" class="text-on-surface-variant dark:text-slate-400 hover:text-error">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -775,7 +778,7 @@
         </div>
 
         <div>
-          <label class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución real</label>
+          <label for="retActualDate" class="block font-semibold mb-1 text-on-surface dark:text-slate-300">Fecha de devolución real</label>
           <input type="date" id="retActualDate" onchange="recalculateReturnMora()" class="w-full px-3 py-2 rounded-lg border border-outline-variant dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"/>
         </div>
 
@@ -914,6 +917,15 @@
   <div id="toastContainer" aria-live="polite" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
 
   <script>
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -932,7 +944,7 @@
 
       const toast = document.createElement('div');
       toast.className = `toast-enter pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-[13px] font-medium ${styles[type] || styles.success}`;
-      toast.innerHTML = `<span class="material-symbols-outlined text-lg shrink-0 mt-0.5 ${ic.cls}">${ic.name}</span><span class="flex-1 leading-snug">${message}</span>`;
+      toast.innerHTML = `<span class="material-symbols-outlined text-lg shrink-0 mt-0.5 ${ic.cls}">${ic.name}</span><span class="flex-1 leading-snug">${escapeHtml(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -1023,10 +1035,12 @@
       document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2);
       applyRolePermissions(currentUser.role);
 
+      const validTabs = ['dashboard', 'fleet', 'customers', 'rentals', 'invoices', 'reservations'];
+      const hashTab = window.location.hash ? window.location.hash.replace('#', '') : '';
       const savedTab = sessionStorage.getItem('nrc_active_tab');
-      if (savedTab && ['dashboard', 'fleet', 'customers', 'rentals', 'invoices', 'reservations'].includes(savedTab)) {
-        switchTab(savedTab);
-      }
+      const initialTab = validTabs.includes(hashTab) ? hashTab : (validTabs.includes(savedTab) ? savedTab : 'dashboard');
+      switchTab(initialTab, false);
+      window.history.replaceState({ tab: initialTab }, '', '#' + initialTab);
 
       await loadStateFromServer();
     }
@@ -1058,6 +1072,17 @@
       document.getElementById('loginView').classList.remove('hidden');
     }
 
+    function toggleLoginPassword() {
+      const input = document.getElementById('loginPassword');
+      const icon = document.getElementById('togglePasswordIcon');
+      const btn = document.getElementById('togglePasswordBtn');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.textContent = show ? 'visibility_off' : 'visibility';
+      btn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      btn.setAttribute('aria-pressed', String(show));
+    }
+
     async function handleLogout() {
       try {
         await apiRequest('/api/logout', 'POST');
@@ -1067,12 +1092,22 @@
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       document.getElementById('loginUsername').value = '';
-      document.getElementById('loginPassword').value = '';
+      const pwd = document.getElementById('loginPassword');
+      pwd.value = '';
+      pwd.type = 'password';
+      document.getElementById('togglePasswordIcon').textContent = 'visibility';
+      const toggleBtn = document.getElementById('togglePasswordBtn');
+      toggleBtn.setAttribute('aria-label', 'Mostrar contraseña');
+      toggleBtn.setAttribute('aria-pressed', 'false');
     }
 
-    function switchTab(tabId) {
-      sessionStorage.setItem('nrc_active_tab', tabId);
+    function switchTab(tabId, pushHistory = true) {
       const tabs = ['dashboard', 'fleet', 'customers', 'rentals', 'invoices', 'reservations'];
+      if (!tabs.includes(tabId)) return;
+      sessionStorage.setItem('nrc_active_tab', tabId);
+      if (pushHistory && window.location.hash !== '#' + tabId) {
+        window.history.pushState({ tab: tabId }, '', '#' + tabId);
+      }
       tabs.forEach(t => {
         const sec = document.getElementById('tab-' + t);
         const btn = document.getElementById('nav-' + t);
@@ -1164,11 +1199,11 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3.5 font-mono font-bold text-primary dark:text-blue-400">${code}</td>
-          <td class="p-3.5"><span class="font-semibold">${res.vehicle}</span> <span class="font-mono text-on-surface-variant dark:text-slate-400">(${res.plate})</span></td>
-          <td class="p-3.5"><span class="font-semibold block">${res.customerName}</span><span class="text-[11px] text-on-surface-variant dark:text-slate-400">${res.docType}: ${res.document}</span></td>
-          <td class="p-3.5">${res.phone}</td>
-          <td class="p-3.5">${res.startDate} al ${res.dueDate}</td>
+          <td class="p-3.5 font-mono font-bold text-primary dark:text-blue-400">${escapeHtml(code)}</td>
+          <td class="p-3.5 max-w-[220px] truncate"><span class="font-semibold">${escapeHtml(res.vehicle)}</span> <span class="font-mono text-on-surface-variant dark:text-slate-400">(${escapeHtml(res.plate)})</span></td>
+          <td class="p-3.5 max-w-[200px] truncate"><span class="font-semibold block truncate">${escapeHtml(res.customerName)}</span><span class="text-[11px] text-on-surface-variant dark:text-slate-400">${escapeHtml(res.docType)}: ${escapeHtml(res.document)}</span></td>
+          <td class="p-3.5">${escapeHtml(res.phone)}</td>
+          <td class="p-3.5">${escapeHtml(res.startDate)} al ${escapeHtml(res.dueDate)}</td>
           <td class="p-3.5">${stPill}</td>
           <td class="p-3.5 text-right">${actions}</td>
         `;
@@ -1178,14 +1213,14 @@
         card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2 text-xs';
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="font-mono font-bold text-primary dark:text-blue-400">${code}</span>
+            <span class="font-mono font-bold text-primary dark:text-blue-400">${escapeHtml(code)}</span>
             ${stPill}
           </div>
           <div class="text-on-surface-variant dark:text-slate-400 space-y-0.5 tabular-nums">
-            <div class="font-bold text-on-surface dark:text-white">${res.vehicle} (${res.plate})</div>
-            <div>Cliente: ${res.customerName} (${res.docType}: ${res.document})</div>
-            <div>Tel: ${res.phone}</div>
-            <div>Periodo: ${res.startDate} al ${res.dueDate}</div>
+            <div class="font-bold text-on-surface dark:text-white truncate">${escapeHtml(res.vehicle)} (${escapeHtml(res.plate)})</div>
+            <div class="truncate">Cliente: ${escapeHtml(res.customerName)} (${escapeHtml(res.docType)}: ${escapeHtml(res.document)})</div>
+            <div>Tel: ${escapeHtml(res.phone)}</div>
+            <div>Periodo: ${escapeHtml(res.startDate)} al ${escapeHtml(res.dueDate)}</div>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">${actions}</div>
         `;
@@ -1260,9 +1295,9 @@
         tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
           <td class="p-3 font-mono font-bold text-primary dark:text-blue-400">#${r.id}</td>
-          <td class="p-3"><span class="font-bold">${v.brand} ${v.model}</span> <span class="text-on-surface-variant dark:text-slate-400 font-mono">(${r.plate})</span></td>
-          <td class="p-3">${c.name}</td>
-          <td class="p-3">${r.dueDate}</td>
+          <td class="p-3 max-w-[240px] truncate"><span class="font-bold">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span> <span class="text-on-surface-variant dark:text-slate-400 font-mono">(${escapeHtml(r.plate)})</span></td>
+          <td class="p-3 max-w-[200px] truncate">${escapeHtml(c.name)}</td>
+          <td class="p-3">${escapeHtml(r.dueDate)}</td>
           <td class="p-3">${statusBadge}</td>
           <td class="p-3 text-right">
             <button onclick="viewInvoice(${r.id})" class="px-2.5 py-1 rounded bg-surface-container dark:bg-slate-800 hover:bg-surface-container-high dark:hover:bg-slate-700 text-primary dark:text-blue-400 font-semibold text-[11px]">Ver factura</button>
@@ -1278,9 +1313,9 @@
             ${statusBadge}
           </div>
           <div class="text-xs">
-            <span class="font-bold block">${v.brand} ${v.model} (${r.plate})</span>
-            <span class="text-on-surface-variant dark:text-slate-400 block">Cliente: ${c.name}</span>
-            <span class="text-on-surface-variant dark:text-slate-400 block">Entrega: ${r.dueDate}</span>
+            <span class="font-bold block truncate">${escapeHtml(v.brand)} ${escapeHtml(v.model)} (${escapeHtml(r.plate)})</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block truncate">Cliente: ${escapeHtml(c.name)}</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block">Entrega: ${escapeHtml(r.dueDate)}</span>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
             <button onclick="viewInvoice(${r.id})" class="px-3 py-1.5 rounded-lg bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 font-semibold text-xs">Ver factura</button>
@@ -1322,15 +1357,16 @@
 
         const isAdmin = currentUser && currentUser.role === 'ADMIN';
         let actionBtns = '';
+        const safePlate = escapeHtml(v.plate);
         if (!isAdmin) {
           actionBtns = `<span class="text-[11px] text-on-surface-variant dark:text-slate-400">Solo lectura</span>`;
         } else if (v.status === 'AVAILABLE') {
           actionBtns = `
-            <button onclick="promptDeactivate('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error dark:text-red-400 hover:bg-error-container dark:hover:bg-red-950 transition-colors" title="Dar de baja este auto">Dar de baja</button>
+            <button onclick="promptDeactivate('${safePlate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-error dark:text-red-400 hover:bg-error-container dark:hover:bg-red-950 transition-colors" title="Dar de baja este auto">Dar de baja</button>
           `;
         } else if (v.status === 'INACTIVE') {
           actionBtns = `
-            <button onclick="reactivateVehicle('${v.plate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-success dark:text-emerald-400 hover:bg-success-container dark:hover:bg-emerald-950 transition-colors">Reactivar</button>
+            <button onclick="reactivateVehicle('${safePlate}')" class="px-2 py-1 rounded text-[11px] font-semibold text-success dark:text-emerald-400 hover:bg-success-container dark:hover:bg-emerald-950 transition-colors">Reactivar</button>
           `;
         } else {
           actionBtns = `<span class="text-[11px] text-on-surface-variant dark:text-slate-400 italic">En contrato</span>`;
@@ -1339,9 +1375,9 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-on-surface dark:text-white">${v.plate}</td>
-          <td class="p-3"><span class="font-bold">${v.brand}</span> ${v.model}</td>
-          <td class="p-3">${v.type}</td>
+          <td class="p-3 font-mono font-bold text-on-surface dark:text-white">${safePlate}</td>
+          <td class="p-3 max-w-[220px] truncate"><span class="font-bold">${escapeHtml(v.brand)}</span> ${escapeHtml(v.model)}</td>
+          <td class="p-3">${escapeHtml(v.type)}</td>
           <td class="p-3 font-semibold text-on-surface dark:text-slate-200">${formatCOP(v.rate)}</td>
           <td class="p-3">${pill}</td>
           <td class="p-3 text-right">${actionBtns}</td>
@@ -1352,12 +1388,12 @@
         card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-2';
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="font-mono font-bold text-sm text-on-surface dark:text-white">${v.plate}</span>
+            <span class="font-mono font-bold text-sm text-on-surface dark:text-white">${safePlate}</span>
             ${pill}
           </div>
           <div class="text-xs">
-            <span class="font-bold block">${v.brand} ${v.model}</span>
-            <span class="text-on-surface-variant dark:text-slate-400 block tabular-nums">${v.type}, tarifa ${formatCOP(v.rate)}/día</span>
+            <span class="font-bold block truncate">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block tabular-nums">${escapeHtml(v.type)}, tarifa ${formatCOP(v.rate)}/día</span>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
             ${actionBtns}
@@ -1451,11 +1487,11 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-on-surface dark:text-white"><span class="text-[10px] text-primary dark:text-blue-400 font-semibold">[${c.docType || 'CC'}]</span> ${c.id}</td>
-          <td class="p-3 font-semibold">${c.name}</td>
-          <td class="p-3 text-on-surface-variant dark:text-slate-300">${c.country || 'Colombia'}</td>
-          <td class="p-3">${c.phone}</td>
-          <td class="p-3.5 text-xs text-on-surface dark:text-slate-200 tabular-nums">${c.license || 'N/A'} <span class="text-[11px] text-on-surface-variant dark:text-slate-400 block">Vence: ${c.licenseExpiry || 'Vigente'}</span></td>
+          <td class="p-3 font-mono font-bold text-on-surface dark:text-white"><span class="text-[10px] text-primary dark:text-blue-400 font-semibold">[${escapeHtml(c.docType || 'CC')}]</span> ${escapeHtml(c.id)}</td>
+          <td class="p-3 font-semibold max-w-[220px] truncate">${escapeHtml(c.name)}</td>
+          <td class="p-3 text-on-surface-variant dark:text-slate-300 max-w-[140px] truncate">${escapeHtml(c.country || 'Colombia')}</td>
+          <td class="p-3">${escapeHtml(c.phone)}</td>
+          <td class="p-3.5 text-xs text-on-surface dark:text-slate-200 tabular-nums">${escapeHtml(c.license || 'N/A')} <span class="text-[11px] text-on-surface-variant dark:text-slate-400 block">Vence: ${escapeHtml(c.licenseExpiry || 'Vigente')}</span></td>
           <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-300">${rentalCount} alquiler(es)</span></td>
         `;
         tbody.appendChild(tr);
@@ -1463,15 +1499,15 @@
         const card = document.createElement('div');
         card.className = 'p-3.5 rounded-xl border border-outline-variant/40 dark:border-slate-800 bg-surface dark:bg-slate-900 shadow-xs space-y-1.5 text-xs';
         card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-on-surface dark:text-white">${c.name}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400">${rentalCount} contratos</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-on-surface dark:text-white truncate">${escapeHtml(c.name)}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container dark:bg-slate-800 text-primary dark:text-blue-400 shrink-0">${rentalCount} contratos</span>
           </div>
           <div class="text-on-surface-variant dark:text-slate-400 space-y-0.5 tabular-nums">
-            <div><span class="font-semibold text-primary dark:text-blue-400">[${c.docType || 'CC'}]</span> ${c.id}, ${c.country || 'Colombia'}</div>
-            <div>Tel: ${c.phone}</div>
-            <div>Licencia: ${c.license || 'N/A'} (Vence: ${c.licenseExpiry || 'Vigente'})</div>
-            <div>Dir: ${c.address}</div>
+            <div><span class="font-semibold text-primary dark:text-blue-400">[${escapeHtml(c.docType || 'CC')}]</span> ${escapeHtml(c.id)}, ${escapeHtml(c.country || 'Colombia')}</div>
+            <div>Tel: ${escapeHtml(c.phone)}</div>
+            <div>Licencia: ${escapeHtml(c.license || 'N/A')} (Vence: ${escapeHtml(c.licenseExpiry || 'Vigente')})</div>
+            <div class="truncate">Dir: ${escapeHtml(c.address)}</div>
           </div>
         `;
         mcards.appendChild(card);
@@ -1574,10 +1610,10 @@
         tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
           <td class="p-3 font-mono font-bold text-primary dark:text-blue-400">#${r.id}</td>
-          <td class="p-3"><span class="font-bold">${v.brand} ${v.model}</span> <span class="font-mono text-on-surface-variant dark:text-slate-400">(${r.plate})</span></td>
-          <td class="p-3">${c.name}</td>
-          <td class="p-3">${r.startDate}</td>
-          <td class="p-3 font-semibold">${r.dueDate}</td>
+          <td class="p-3 max-w-[220px] truncate"><span class="font-bold">${escapeHtml(v.brand)} ${escapeHtml(v.model)}</span> <span class="font-mono text-on-surface-variant dark:text-slate-400">(${escapeHtml(r.plate)})</span></td>
+          <td class="p-3 max-w-[190px] truncate">${escapeHtml(c.name)}</td>
+          <td class="p-3">${escapeHtml(r.startDate)}</td>
+          <td class="p-3 font-semibold">${escapeHtml(r.dueDate)}</td>
           <td class="p-3">${statusBadge}</td>
           <td class="p-3 text-right">${actionBtn}</td>
         `;
@@ -1591,9 +1627,9 @@
             ${statusBadge}
           </div>
           <div>
-            <span class="font-bold block text-sm">${v.brand} ${v.model} (${r.plate})</span>
-            <span class="text-on-surface-variant dark:text-slate-400 block">Cliente: ${c.name}</span>
-            <span class="text-on-surface-variant dark:text-slate-400 block">Plazo: ${r.startDate} al ${r.dueDate}</span>
+            <span class="font-bold block text-sm truncate">${escapeHtml(v.brand)} ${escapeHtml(v.model)} (${escapeHtml(r.plate)})</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block truncate">Cliente: ${escapeHtml(c.name)}</span>
+            <span class="text-on-surface-variant dark:text-slate-400 block">Plazo: ${escapeHtml(r.startDate)} al ${escapeHtml(r.dueDate)}</span>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
             ${actionBtn}
@@ -1698,14 +1734,14 @@
 
       const vPrev = document.getElementById('rVehiclePreview');
       if (vPrev && v) {
-        vPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">Gama: <strong class="text-primary dark:text-blue-400">${v.type}</strong>, tarifa <strong class="text-on-surface dark:text-slate-200">${formatCOP(v.rate)}/día</strong></span>`;
+        vPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">Gama: <strong class="text-primary dark:text-blue-400">${escapeHtml(v.type)}</strong>, tarifa <strong class="text-on-surface dark:text-slate-200">${formatCOP(v.rate)}/día</strong></span>`;
       }
 
       const custId = document.getElementById('rCustomerSelect')?.value;
       const c = customers.find(x => x.id === custId);
       const cPrev = document.getElementById('rCustomerPreview');
       if (cPrev && c) {
-        cPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">${c.docType || 'CC'}: <strong class="text-on-surface dark:text-slate-200">${c.id}</strong>, licencia <strong class="text-emerald-600 dark:text-emerald-400">${c.licenseExpiry || 'Vigente'}</strong></span>`;
+        cPrev.innerHTML = `<span class="text-xs text-on-surface-variant dark:text-slate-400 font-medium tabular-nums">${escapeHtml(c.docType || 'CC')}: <strong class="text-on-surface dark:text-slate-200">${escapeHtml(c.id)}</strong>, licencia <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(c.licenseExpiry || 'Vigente')}</strong></span>`;
       }
     }
 
@@ -1857,9 +1893,9 @@
         tr.className = 'hover:bg-surface-container-low/40 dark:hover:bg-slate-800/40 transition-colors';
         tr.innerHTML = `
           <td class="p-3 font-mono font-bold text-primary dark:text-blue-400">FAC-${String(r.id).padStart(4, '0')}</td>
-          <td class="p-3">${r.returnDate || r.startDate}</td>
-          <td class="p-3 font-semibold">${c.name}</td>
-          <td class="p-3">${v.brand} ${v.model} (${r.plate})</td>
+          <td class="p-3">${escapeHtml(r.returnDate || r.startDate)}</td>
+          <td class="p-3 font-semibold max-w-[200px] truncate">${escapeHtml(c.name)}</td>
+          <td class="p-3 max-w-[220px] truncate">${escapeHtml(v.brand)} ${escapeHtml(v.model)} (${escapeHtml(r.plate)})</td>
           <td class="p-3">${days} días</td>
           <td class="p-3 ${moraDays > 0 ? 'text-error dark:text-red-400 font-bold' : 'text-on-surface-variant dark:text-slate-400'}">${moraDays > 0 ? '+' + moraDays + 'd (' + formatCOP(penalty) + ')' : 'Sin mora'}</td>
           <td class="p-3 font-bold text-on-surface dark:text-white">${formatCOP(total)}</td>
@@ -1877,8 +1913,8 @@
             <span class="font-bold text-on-surface dark:text-white">${formatCOP(total)}</span>
           </div>
           <div class="text-on-surface-variant dark:text-slate-400">
-            <div>Cliente: ${c.name}</div>
-            <div>Auto: ${v.brand} ${v.model} (${r.plate})</div>
+            <div class="truncate">Cliente: ${escapeHtml(c.name)}</div>
+            <div class="truncate">Auto: ${escapeHtml(v.brand)} ${escapeHtml(v.model)} (${escapeHtml(r.plate)})</div>
             <div>${days} días ${moraDays > 0 ? '<span class="text-error dark:text-red-400 font-bold ml-1">(+' + moraDays + 'd mora)</span>' : ''}</div>
           </div>
           <div class="pt-2 border-t border-outline-variant/30 dark:border-slate-800 flex justify-end">
@@ -2110,6 +2146,13 @@
       doc.save(fileName);
       showToast('Factura ' + fileName + ' descargada.', 'success');
     }
+
+    window.addEventListener('popstate', (event) => {
+      if (!currentUser) return;
+      const hashTab = window.location.hash ? window.location.hash.replace('#', '') : '';
+      const tab = (event.state && event.state.tab) ? event.state.tab : (hashTab || 'dashboard');
+      switchTab(tab, false);
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
