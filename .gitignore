@@ -1,4 +1,7 @@
 target/
+backend/target/
 .env
+**/.env
 *.class
 *.log
+.DS_Store
