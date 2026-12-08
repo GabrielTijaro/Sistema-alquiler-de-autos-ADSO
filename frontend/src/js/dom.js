@@ -1,6 +1,3 @@
-/**
- * Safe DOM helpers (no innerHTML) and shared UI utilities.
- */
 function el(tag, props, ...children) {
   const node = document.createElement(tag);
   if (props) {

@@ -1,6 +1,3 @@
-/**
- * Main application controller, RBAC permissions, and safe DOM view renderers.
- */
 window.appState = {
   currentUser: null,
   vehicles: [],

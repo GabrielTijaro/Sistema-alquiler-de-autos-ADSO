@@ -1,6 +1,3 @@
-/**
- * Invoice modal rendering and PDF generation (jsPDF).
- */
 function viewInvoice(rentalId) {
   const r = window.appState.rentals.find(x => x.id === rentalId);
   if (!r) return;

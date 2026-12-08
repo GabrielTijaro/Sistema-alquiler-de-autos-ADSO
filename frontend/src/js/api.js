@@ -1,6 +1,3 @@
-/**
- * HTTP API client backed by the public configuration exposed via /config.js.
- */
 function resolveApiBaseUrl() {
   const configured = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) ? String(window.APP_CONFIG.API_BASE_URL).trim() : '';
   if (!configured) return '';
