@@ -104,11 +104,10 @@ Once the backend prints `http://localhost:8080`, open your browser at:
 
 The Java server serves `frontend/index.html`, `frontend/src/css/*`, `frontend/src/js/*`, and `/config.js` directly.
 
-### Running Domain Unit Tests
+### Running Domain Unit Tests (JUnit 5)
 ```bash
-javac -encoding UTF-8 -d backend/target/classes backend/src/main/java/com/mycompany/alquiler_autosv2/*.java
-javac -encoding UTF-8 -cp backend/target/classes -d backend/target/test-classes backend/src/test/java/com/mycompany/alquiler_autosv2/*.java
-java -cp "backend/target/classes:backend/target/test-classes" com.mycompany.alquiler_autosv2.RentalModelTest
+cd backend
+mvn test
 ```
 
 ---
