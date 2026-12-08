@@ -21,9 +21,6 @@ import javax.crypto.spec.PBEKeySpec;
 
 public final class Database {
 
-    private static final String DEFAULT_URL =
-        "jdbc:mysql://localhost:3307/vehicle_rental?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota&characterEncoding=UTF-8";
-    private static final String DEFAULT_USER = "root";
     private static final int PBKDF2_ITERATIONS = 100_000;
     private static final int SALT_BYTES = 16;
     private static final int KEY_BITS = 256;
@@ -32,14 +29,35 @@ public final class Database {
 
     private Database() {}
 
+    /**
+     * Opens a JDBC connection using centralized environment configuration (.env).
+     * Never falls back to hardcoded credentials.
+     */
     public static Connection getConnection() throws SQLException {
-        String url = envOrDefault("DB_URL", DEFAULT_URL);
-        String user = envOrDefault("DB_USER", DEFAULT_USER);
+        String url = resolveDbUrl();
+        String user = env("DB_USER");
         String pass = env("DB_PASS");
-        if (pass == null || pass.isBlank()) {
-            throw new SQLException("Falta la variable DB_PASS. Configúrala en el entorno o en el archivo .env (ver .env.example).");
+        if (url == null || user == null || pass == null) {
+            throw new SQLException(
+                "Missing DB_URL, DB_USER, or DB_PASS. Configure them in the root .env file (see .env.example)."
+            );
         }
         return DriverManager.getConnection(url, user, pass);
+    }
+
+    private static String resolveDbUrl() {
+        String explicitUrl = env("DB_URL");
+        if (explicitUrl != null) {
+            return explicitUrl;
+        }
+        String host = env("DB_HOST");
+        String port = env("DB_PORT");
+        String dbName = env("MYSQL_DATABASE");
+        if (host == null || port == null || dbName == null) {
+            return null;
+        }
+        return "jdbc:mysql://" + host + ":" + port + "/" + dbName
+            + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota&characterEncoding=UTF-8";
     }
 
     public static String hashPassword(String raw) {
@@ -87,7 +105,7 @@ public final class Database {
         return (fromFile != null && !fromFile.isBlank()) ? fromFile : null;
     }
 
-    private static String envOrDefault(String key, String fallback) {
+    public static String envOrDefault(String key, String fallback) {
         String val = env(key);
         return val != null ? val : fallback;
     }
@@ -118,7 +136,7 @@ public final class Database {
 
     private static Map<String, String> loadDotEnv() {
         Map<String, String> map = new HashMap<>();
-        Path[] candidates = { Paths.get(".env"), Paths.get("..", ".env") };
+        Path[] candidates = { Paths.get(".env"), Paths.get("..", ".env"), Paths.get("..", "..", ".env") };
         for (Path candidate : candidates) {
             if (Files.isRegularFile(candidate)) {
                 try {

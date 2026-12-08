@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public final class WebServer {
 
     private static final int DEFAULT_PORT = 8080;
-    private static final Path FRONTEND_PATH = resolveFrontendPath();
+    private static final Path FRONTEND_DIR = resolveFrontendDir();
     private static final double DAILY_PENALTY_COP = 50000.0;
     private static final int MAX_LOGIN_ATTEMPTS = 5;
     private static final long LOGIN_WINDOW_MS = 60_000L;
@@ -56,23 +56,31 @@ public final class WebServer {
     private static final Map<String, SessionUser> SESSIONS = new ConcurrentHashMap<>();
     private static final Map<String, LoginAttempt> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
 
-    private static Path resolveFrontendPath() {
+    private static Path resolveFrontendDir() {
         String customDir = Database.env("FRONTEND_DIR");
         if (customDir != null) {
-            Path p = Paths.get(customDir, "index.html");
-            if (Files.isRegularFile(p)) {
-                return p;
+            Path direct = Paths.get(customDir).toAbsolutePath().normalize();
+            if (Files.isDirectory(direct) && Files.isRegularFile(direct.resolve("index.html"))) {
+                return direct;
+            }
+            Path parent = Paths.get("..", customDir).toAbsolutePath().normalize();
+            if (Files.isDirectory(parent) && Files.isRegularFile(parent.resolve("index.html"))) {
+                return parent;
             }
         }
-        Path local = Paths.get("Fase 6-Programa Funcional", "index.html");
-        if (Files.isRegularFile(local)) {
-            return local;
+        Path[] candidates = {
+            Paths.get("frontend"),
+            Paths.get("..", "frontend"),
+            Paths.get("Fase 6-Programa Funcional"),
+            Paths.get("..", "Fase 6-Programa Funcional")
+        };
+        for (Path candidate : candidates) {
+            Path normalized = candidate.toAbsolutePath().normalize();
+            if (Files.isDirectory(normalized) && Files.isRegularFile(normalized.resolve("index.html"))) {
+                return normalized;
+            }
         }
-        Path parent = Paths.get("..", "Fase 6-Programa Funcional", "index.html");
-        if (Files.isRegularFile(parent)) {
-            return parent;
-        }
-        return local;
+        return Paths.get("frontend").toAbsolutePath().normalize();
     }
 
     public static void main(String[] args) throws Exception {
@@ -88,6 +96,7 @@ public final class WebServer {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", WebServer::handleRoot);
+        server.createContext("/config.js", WebServer::handlePublicConfig);
         server.createContext("/api/login", WebServer::handleLogin);
         server.createContext("/api/me", WebServer::handleMe);
         server.createContext("/api/logout", WebServer::handleLogout);
@@ -107,28 +116,68 @@ public final class WebServer {
         System.out.println("=============================================================");
     }
 
+    /**
+     * Exposes only public frontend configuration derived from the root .env file.
+     * Database credentials and server secrets are never exposed.
+     */
+    private static void handlePublicConfig(HttpExchange ex) throws IOException {
+        if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
+            return;
+        }
+        String apiBaseUrl = Database.envOrDefault("FRONTEND_API_URL", "").trim();
+        String js = "window.APP_CONFIG = { API_BASE_URL: " + q(apiBaseUrl) + " };\n";
+        byte[] bytes = js.getBytes(StandardCharsets.UTF_8);
+        Headers h = ex.getResponseHeaders();
+        h.set("Content-Type", "application/javascript; charset=utf-8");
+        h.set("Cache-Control", "no-store");
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = ex.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+
     private static void handleRoot(HttpExchange ex) throws IOException {
         if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
             return;
         }
-        String path = ex.getRequestURI().getPath();
-        if (!"/".equals(path) && !"/index.html".equals(path)) {
+        String reqPath = ex.getRequestURI().getPath();
+        String relative = ("/".equals(reqPath) || "/index.html".equals(reqPath))
+            ? "index.html"
+            : reqPath.replaceFirst("^/+", "");
+
+        if (relative.contains("..")) {
+            sendJson(ex, 403, "{\"error\":\"Acceso denegado\"}");
+            return;
+        }
+
+        Path target = FRONTEND_DIR.resolve(relative).normalize();
+        if (!target.startsWith(FRONTEND_DIR) || !Files.isRegularFile(target)) {
             sendJson(ex, 404, "{\"error\":\"Ruta no encontrada\"}");
             return;
         }
-        if (!Files.exists(FRONTEND_PATH)) {
-            sendText(ex, 404, "No se encontró " + FRONTEND_PATH);
-            return;
-        }
-        byte[] html = Files.readAllBytes(FRONTEND_PATH);
+
+        byte[] content = Files.readAllBytes(target);
         Headers h = ex.getResponseHeaders();
-        h.set("Content-Type", "text/html; charset=utf-8");
+        h.set("Content-Type", guessContentType(relative));
         h.set("Cache-Control", "no-store");
-        ex.sendResponseHeaders(200, html.length);
+        ex.sendResponseHeaders(200, content.length);
         try (OutputStream os = ex.getResponseBody()) {
-            os.write(html);
+            os.write(content);
         }
+    }
+
+    private static String guessContentType(String path) {
+        String lower = path.toLowerCase();
+        if (lower.endsWith(".html")) return "text/html; charset=utf-8";
+        if (lower.endsWith(".css")) return "text/css; charset=utf-8";
+        if (lower.endsWith(".js")) return "application/javascript; charset=utf-8";
+        if (lower.endsWith(".json")) return "application/json; charset=utf-8";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        return "application/octet-stream";
     }
 
     private static void handleLogin(HttpExchange ex) throws IOException {
