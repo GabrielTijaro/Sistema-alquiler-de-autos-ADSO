@@ -29,10 +29,6 @@ public final class Database {
 
     private Database() {}
 
-    /**
-     * Opens a JDBC connection using centralized environment configuration (.env).
-     * Never falls back to hardcoded credentials.
-     */
     public static Connection getConnection() throws SQLException {
         String url = resolveDbUrl();
         String user = env("DB_USER");

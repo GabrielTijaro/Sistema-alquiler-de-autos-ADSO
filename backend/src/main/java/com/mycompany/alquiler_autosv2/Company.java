@@ -15,7 +15,7 @@ public class Company {
     private ArrayList<Rental> rentals = new ArrayList<>();
     private ArrayList<User> users = new ArrayList<>();
     private int nextRentalId = 1;
-    private double defaultPenaltyRate = 50000.0; // Tarifa diaria de mora en COP (matching vehicle_rental.sql)
+    private double defaultPenaltyRate = 50000.0;
 
     public Company() {
         loadSeedData();
@@ -48,7 +48,7 @@ public class Company {
 
         Rental r2 = new Rental(nextRentalId++, v3, customers.get(1),
                 LocalDate.of(2026, 9, 5), LocalDate.of(2026, 9, 8), "Diana Torres");
-        r2.registerReturn(LocalDate.of(2026, 9, 10)); // 2 días de retraso
+        r2.registerReturn(LocalDate.of(2026, 9, 10));
         rentals.add(r2);
 
         Rental r3 = new Rental(nextRentalId++, v4, customers.get(0),

@@ -5,7 +5,7 @@ public class Vehicle {
     private String brand;
     private String model;
     private double pricePerDay;
-    private String status; // 'AVAILABLE', 'RENTED', 'INACTIVE'
+    private String status;
     private String vehicleType;
 
     public Vehicle(String plate, String brand, String model, double pricePerDay, String vehicleType) {

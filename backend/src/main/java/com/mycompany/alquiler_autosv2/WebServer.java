@@ -116,10 +116,6 @@ public final class WebServer {
         System.out.println("=============================================================");
     }
 
-    /**
-     * Exposes only public frontend configuration derived from the root .env file.
-     * Database credentials and server secrets are never exposed.
-     */
     private static void handlePublicConfig(HttpExchange ex) throws IOException {
         if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
             sendJson(ex, 405, "{\"error\":\"Método no permitido\"}");
@@ -887,10 +883,6 @@ public final class WebServer {
         }
     }
 
-    /**
-     * Validates a phone number: optional '+' country prefix, 7-15 total digits
-     * (7-12 subscriber digits), and rejects repeated-digit or sequential dummies.
-     */
     private static boolean isValidPhone(String raw) {
         if (raw == null) return false;
         String trimmed = raw.trim();
