@@ -358,8 +358,12 @@ public final class WebServer {
         String startStr = body.getOrDefault("startDate", "").trim();
         String dueStr = body.getOrDefault("dueDate", "").trim();
 
-        if (plate.isEmpty() || name.isEmpty() || docNum.length() < 5 || phone.length() < 7 || startStr.isEmpty() || dueStr.isEmpty()) {
+        if (plate.isEmpty() || name.isEmpty() || docNum.length() < 5 || phone.isEmpty() || startStr.isEmpty() || dueStr.isEmpty()) {
             sendJson(ex, 400, "{\"error\":\"Complete todos los datos obligatorios para solicitar la reserva.\"}");
+            return;
+        }
+        if (!isValidPhone(phone)) {
+            sendJson(ex, 400, "{\"error\":\"Ingrese un número de teléfono real (7 a 12 dígitos, sin secuencias repetidas).\"}");
             return;
         }
 
@@ -615,8 +619,12 @@ public final class WebServer {
         String licenseExpiry = body.getOrDefault("licenseExpiry", "").trim();
         String address = body.getOrDefault("address", "").trim();
 
-        if (id.length() < 5 || name.isEmpty() || phone.length() < 7 || license.isEmpty() || licenseExpiry.isEmpty()) {
+        if (id.length() < 5 || name.isEmpty() || phone.isEmpty() || license.isEmpty() || licenseExpiry.isEmpty()) {
             sendJson(ex, 400, "{\"error\":\"Complete todos los campos obligatorios del cliente\"}");
+            return;
+        }
+        if (!isValidPhone(phone)) {
+            sendJson(ex, 400, "{\"error\":\"Ingrese un número de teléfono real (7 a 12 dígitos, sin secuencias repetidas).\"}");
             return;
         }
         if (LocalDate.parse(licenseExpiry).isBefore(LocalDate.now())) {
@@ -1088,6 +1096,30 @@ public final class WebServer {
         try (OutputStream os = ex.getResponseBody()) {
             os.write(bytes);
         }
+    }
+
+    /**
+     * Validates a phone number: optional '+' country prefix, 7-15 total digits
+     * (7-12 subscriber digits), and rejects repeated-digit or sequential dummies.
+     */
+    private static boolean isValidPhone(String raw) {
+        if (raw == null) return false;
+        String trimmed = raw.trim();
+        if (!trimmed.matches("^\\+?[0-9][0-9\\s\\-]{5,18}[0-9]$")) return false;
+
+        String allDigits = trimmed.replaceAll("[^0-9]", "");
+        if (allDigits.length() < 7 || allDigits.length() > 15) return false;
+
+        String subscriber = allDigits;
+        if (trimmed.startsWith("+") && trimmed.contains(" ")) {
+            subscriber = trimmed.substring(trimmed.indexOf(' ') + 1).replaceAll("[^0-9]", "");
+        }
+        if (subscriber.length() < 7 || subscriber.length() > 12) return false;
+        if (subscriber.matches("^(\\d)\\1+$") || allDigits.matches("^(\\d)\\1+$")) return false;
+
+        String seqAsc = "0123456789012345";
+        String seqDesc = "9876543210987654";
+        return !seqAsc.contains(subscriber) && !seqDesc.contains(subscriber);
     }
 
     private static String q(String s) {

@@ -1550,6 +1550,12 @@
 
       const phonePrefix = document.getElementById('cPhonePrefix').value;
       const rawPhone = document.getElementById('cPhone').value.trim();
+      if (!/^[0-9]{7,12}$/.test(rawPhone) || /^(\d)\1+$/.test(rawPhone) || '0123456789012345'.includes(rawPhone) || '9876543210987654'.includes(rawPhone)) {
+        showToast('Ingrese un número de teléfono real (7 a 12 dígitos, sin secuencias repetidas).', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Guardar cliente';
+        return;
+      }
       const payload = {
         docType: document.getElementById('cDocType').value,
         id: document.getElementById('cDocument').value.trim(),
